@@ -1,22 +1,32 @@
 <#
 .SYNOPSIS
   Builds a Mixxx Access release: release builds of the app and the plugin,
-  the assembled dist\MixxxAccess folder, a portable zip and the installer.
+  the assembled dist\MixxxAccess folder and the installer; on request a
+  portable zip, and the GitHub release with both.
 
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File tools\build-release.ps1
   powershell -ExecutionPolicy Bypass -File tools\build-release.ps1 -SkipInstaller
+  powershell -ExecutionPolicy Bypass -File tools\build-release.ps1 -Portable
+  powershell -ExecutionPolicy Bypass -File tools\build-release.ps1 -Publish
 
   Output in dist\:
     MixxxAccess\                          the release folder
-    MixxxAccess-<version>-portable.zip
     MixxxAccess-<version>-setup.exe
+    MixxxAccess-<version>-portable.zip    with -Portable or -Publish
+
+  -Publish creates the GitHub release v<version> (gh CLI, logged in) with the
+  installer and the zip, the notes of this version from docs\changes.txt and
+  SHA-256 checksums. The work tree must be committed and pushed, and the
+  release must not exist yet.
 #>
 param(
     # Must match the Qt that Mixxx ships (see CLAUDE.md, "Qt version lock").
     [string]$QtDir = "C:\Qt\6.5.3\msvc2019_64",
     [string]$Iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
-    [switch]$SkipInstaller
+    [switch]$SkipInstaller,
+    [switch]$Portable,
+    [switch]$Publish
 )
 
 $ErrorActionPreference = "Stop"
@@ -34,6 +44,22 @@ $fullVersion = (Select-String -Path (Join-Path $root "app\Cargo.toml") -Pattern 
 # Shown to users (installer, file names): "1.0" for 1.0.0.
 $version = if ($fullVersion -match '^(\d+\.\d+)\.0$') { $Matches[1] } else { $fullVersion }
 Step "Mixxx Access $version ($fullVersion)"
+
+$tag = "v$version"
+if ($Publish) {
+    if ($SkipInstaller) { throw "-Publish needs the installer; leave out -SkipInstaller" }
+    # The release points at the current commit, so it must be what GitHub has.
+    $dirty = git -C $root status --porcelain
+    if ($dirty) { throw "Commit your changes before publishing:`n$($dirty -join "`n")" }
+    git -C $root fetch --quiet origin
+    if (-not (git -C $root branch -r --contains HEAD)) { throw "Push the current commit before publishing (git push)" }
+    Push-Location $root
+    try { $repo = gh repo view --json nameWithOwner --jq .nameWithOwner } finally { Pop-Location }
+    if (-not $repo) { throw "gh can't see the GitHub repository (gh auth login?)" }
+    gh release view $tag --repo $repo 2>$null | Out-Null
+    if ($LASTEXITCODE -eq 0) { throw "The GitHub release $tag exists already" }
+    $Portable = $true
+}
 
 # The plugin carries its own version (Windows file properties).
 $pluginVersion = (Select-String -Path (Join-Path $root "plugin\CMakeLists.txt") -Pattern 'project\(mixxxaccess VERSION ([\d.]+)').Matches[0].Groups[1].Value
@@ -93,12 +119,15 @@ Copy-Item (Join-Path $root "LICENSE") "$stage\LICENSE.txt"
 $keys = Start-Process -FilePath "$stage\mixxxaccess.exe" -ArgumentList "--write-keys", "`"$stage\KEYS.txt`"" -Wait -PassThru -NoNewWindow
 if ($keys.ExitCode -ne 0 -or -not (Test-Path "$stage\KEYS.txt")) { throw "KEYS.txt was not generated" }
 
-Step "Creating the portable zip"
-# Releases of other versions would otherwise pile up next to the new one.
-Get-ChildItem $dist -File -Filter "MixxxAccess-*" | Where-Object { $_.Name -notlike "MixxxAccess-$version-*" } | Remove-Item
+# Earlier builds (other versions, a zip from an earlier -Portable run) would
+# otherwise pile up next to the new ones.
+Get-ChildItem $dist -File -Filter "MixxxAccess-*" | Remove-Item
 $zip = Join-Path $dist "MixxxAccess-$version-portable.zip"
-if (Test-Path $zip) { Remove-Item $zip -Force }
-Compress-Archive -Path $stage -DestinationPath $zip
+$setupExe = Join-Path $dist "MixxxAccess-$version-setup.exe"
+if ($Portable) {
+    Step "Creating the portable zip"
+    Compress-Archive -Path $stage -DestinationPath $zip
+}
 
 if (-not $SkipInstaller) {
     Step "Creating the installer"
@@ -120,7 +149,6 @@ if (-not $SkipInstaller) {
     if ($uninstallKeys | Where-Object { Test-Path $_ }) {
         Write-Warning "Mixxx Access is installed on this PC; skipping the installer check."
     } else {
-        $setupExe = Join-Path $dist "MixxxAccess-$version-setup.exe"
         $testDir = Join-Path $env:TEMP "MixxxAccess-installer-check"
         if (Test-Path $testDir) { Remove-Item $testDir -Recurse -Force }
         $install = Start-Process $setupExe -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/CURRENTUSER", "/NOICONS", "/DIR=`"$testDir`"" -Wait -PassThru
@@ -145,6 +173,53 @@ if (-not $SkipInstaller) {
         if (Test-Path "$testDir\mixxxaccess.exe") { throw "the uninstaller left files in $testDir" }
         Write-Host "    uninstalled: program and registry entry removed"
     }
+}
+
+# The section "Version <version>" of changes.txt, as Markdown: subheadings
+# become headings, indented key tables become code blocks (Markdown would
+# join their lines), bullets stay bullets.
+function ReleaseNotes($changesFile, $version) {
+    $lines = (Get-Content $changesFile -Encoding UTF8) + ""
+    $start = [array]::IndexOf($lines, "Version $version")
+    if ($start -lt 0) { throw "docs\changes.txt has no section 'Version $version'" }
+    $end = $start + 2
+    while ($end -lt $lines.Count -and -not ($lines[$end] -match '^Version ' -and $lines[$end + 1] -match '^-+$')) { $end++ }
+    $section = $lines[($start + 2)..($end - 1)]
+    $out = New-Object System.Collections.Generic.List[string]
+    $inCode = $false; $inBullet = $false; $previousBlank = $true
+    for ($i = 0; $i -lt $section.Count; $i++) {
+        $line = $section[$i]
+        $nextBlank = ($i + 1 -ge $section.Count) -or -not $section[$i + 1].Trim()
+        if (-not $line.Trim()) {
+            if ($inCode) { $out.Add('```'); $inCode = $false }
+            $inBullet = $false; $previousBlank = $true
+            $out.Add(""); continue
+        }
+        if ($line -match '^- ') { $inBullet = $true }
+        if (-not $inCode -and $previousBlank -and -not $inBullet -and $line -match '^  \S') { $out.Add('```'); $inCode = $true }
+        if (-not $inCode -and $previousBlank -and $nextBlank -and $line -match '^\S' -and $line -notmatch '^- ') {
+            $out.Add("### $line")
+        } else {
+            $out.Add($line)
+        }
+        $previousBlank = $false
+    }
+    if ($inCode) { $out.Add('```') }
+    ($out -join "`n").Trim()
+}
+
+if ($Publish) {
+    Step "Publishing the GitHub release $tag"
+    $assets = @($setupExe, $zip)
+    $sums = $assets | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_ -Algorithm SHA256).Hash.ToLower(), (Split-Path $_ -Leaf) }
+    $notes = (ReleaseNotes (Join-Path $root "docs\changes.txt") $version) +
+        "`n`n### Downloads`n`n" +
+        "- ``MixxxAccess-$version-setup.exe``: the installer (recommended).`n" +
+        "- ``MixxxAccess-$version-portable.zip``: unpack anywhere and run mixxxaccess.exe.`n`n" +
+        "SHA-256:`n`n``````n$($sums -join "`n")`n``````n"
+    $notesFile = Join-Path $env:TEMP "mixxxaccess-release-notes.md"
+    [IO.File]::WriteAllText($notesFile, $notes, (New-Object Text.UTF8Encoding $false))
+    Run gh (@("release", "create", $tag) + $assets + @("--repo", $repo, "--target", (git -C $root rev-parse HEAD), "--title", "Mixxx Access $version", "--notes-file", $notesFile))
 }
 
 Step "Done"
