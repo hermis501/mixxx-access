@@ -56,8 +56,12 @@ if ($Publish) {
     Push-Location $root
     try { $repo = gh repo view --json nameWithOwner --jq .nameWithOwner } finally { Pop-Location }
     if (-not $repo) { throw "gh can't see the GitHub repository (gh auth login?)" }
-    gh release view $tag --repo $repo 2>$null | Out-Null
-    if ($LASTEXITCODE -eq 0) { throw "The GitHub release $tag exists already" }
+    # "release not found" goes to stderr, which "Stop" would turn into an error.
+    $ErrorActionPreference = "Continue"
+    gh release view $tag --repo $repo 2>&1 | Out-Null
+    $exists = $LASTEXITCODE -eq 0
+    $ErrorActionPreference = "Stop"
+    if ($exists) { throw "The GitHub release $tag exists already" }
     $Portable = $true
 }
 
