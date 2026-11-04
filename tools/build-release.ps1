@@ -220,7 +220,7 @@ if ($Publish) {
         "`n`n### Downloads`n`n" +
         "- ``MixxxAccess-$version-setup.exe``: the installer (recommended).`n" +
         "- ``MixxxAccess-$version-portable.zip``: unpack anywhere and run mixxxaccess.exe.`n`n" +
-        "SHA-256:`n`n``````n$($sums -join "`n")`n``````n"
+        "SHA-256:`n`n" + '```' + "`n$($sums -join "`n")`n" + '```' + "`n"
     $notesFile = Join-Path $env:TEMP "mixxxaccess-release-notes.md"
     [IO.File]::WriteAllText($notesFile, $notes, (New-Object Text.UTF8Encoding $false))
     Run gh (@("release", "create", $tag) + $assets + @("--repo", $repo, "--target", (git -C $root rev-parse HEAD), "--title", "Mixxx Access $version", "--notes-file", $notesFile))
