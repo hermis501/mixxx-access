@@ -1,0 +1,126 @@
+Mixxx Access - what's new
+=========================
+
+
+Version 1.1
+-----------
+
+Key editor
+
+- New key editor, opened with Ctrl+Alt+Shift+F12 in Mixxx or with "Mixxx
+  Access settings" in the Start menu. It works like the action list of
+  REAPER: filter, categories, every function with its shortcuts, Add,
+  Delete, Reset to default, Run, Reset all.
+- Every function can get a key, also the ones without a default key.
+- A key can be tied to one deck ("Play / pause, deck 2") instead of the
+  current deck.
+- Changes are saved and work at once, without restarting.
+- A key that another function has is moved only after you agree.
+- Keys Windows or NVDA need (such as Ctrl+Alt+N and Ctrl+Alt+arrows) are
+  refused.
+- A key without Ctrl, Alt or Windows is allowed after a warning.
+
+About 480 functions
+
+- About 480 functions in all. KEYS.txt lists them by category, also the
+  functions that have no key yet.
+- Hotcues 1 to 16 (9 to 16 without default keys).
+- Samplers 1 to 16: play from the start, play / pause, stop, load, load
+  and play, eject, headphones.
+- Microphones 1 to 4 and auxiliary inputs 1 to 4: on / off, volume,
+  headphones. Talkover ducking.
+- Effect units 1 to 4: on the deck, the main output, the headphones or a
+  microphone; unit on / off, knob, mix. For each effect slot: next and
+  previous effect (the effect's name is spoken), on / off, knob.
+- Beat jumps and loops of a fixed size (1/8 to 64 beats), loop rolls.
+- Preview deck functions, the library sidebar, library text size, the
+  maximized library.
+- More "say" functions: volume, gain, EQ, filter, loop size, beat jump
+  size, headphone mix, main output volume.
+
+New default keys
+
+  Ctrl+Alt+C               cue; hold it to play from the cue point until
+                           you let go
+  Ctrl+Alt+Shift+P         play from the cue point
+  Ctrl+Alt+Y               quantize on / off
+  Ctrl+Alt+Shift+Y         slip mode on / off
+  Ctrl+Alt+; and '         nudge slower / faster while held
+  Ctrl+Alt+Shift+; and '   fast rewind / fast forward while held; the time
+                           is spoken when you let go
+  Ctrl+Alt+Slash           double the beat jump size (Shift: halve it)
+  Ctrl+Alt+[, Ctrl+Alt+]   loop in, loop out at the current position
+  Ctrl+Alt+Shift+[         loop roll while held
+  Ctrl+Alt+Shift+]         reverse roll (censor) while held
+  Ctrl+Alt+Backspace       clear the marker last set or jumped to
+  Ctrl+Alt+\               crossfader to the center
+  Ctrl+Alt+Shift+D         low kill on / off
+  Ctrl+Alt+Shift+\         filter to the center
+  Ctrl+Alt+Shift+End       quick effect (filter) on / off
+  Ctrl+Alt+Home, End       headphone mix toward main / toward cue
+  Ctrl+Alt+Shift+Home      split cue on / off
+  Ctrl+Alt+D               add the selected track to the top of the Auto
+                           DJ queue
+  Ctrl+Alt+Shift+U         shuffle the Auto DJ queue
+  Ctrl+Alt+`               next effect in effect unit 1 (Shift: unit 2)
+  Ctrl+Alt+Shift+F12       key editor
+
+Changed default keys
+
+- Ctrl+Alt+5 to 8 are now intro start, intro end, outro start and outro
+  end (set the marker, or jump to it when it is set). Loop in and loop out
+  moved to Ctrl+Alt+[ and Ctrl+Alt+].
+- Ctrl+Alt+D no longer writes the widget list to the plugin log (that
+  function is still in the key editor, without a key).
+- The tempo keys Ctrl+Alt+R and Ctrl+Alt+Shift+R repeat while held.
+
+Manual beatmatching
+
+  Ctrl+Alt+Shift+Backspace say the exact BPM of the current deck
+  Ctrl+Alt+Shift+Left,     say the exact BPM of deck 1, 2, 3, 4 (only the
+    Right, Up, Down        number, for example "124.35 BPM")
+  Ctrl+Alt+Shift+N         compare the current deck with the other deck
+  Ctrl+Alt+Shift+H         beatmatch monitor on / off
+
+- The comparison says the tempo difference and how far apart the beats
+  are, with which way to adjust or nudge, for example "Against deck 2:
+  0.12 BPM faster, slow down. Beats 25 milliseconds ahead, nudge slower".
+  Half and double tempos are recognized.
+- The monitor repeats a short report every 1.5 seconds while you adjust,
+  says "in sync" once, and speaks again when the beats drift apart.
+- The tempo keys now say the tempo with two decimals (120.06 BPM), and the
+  new value right away.
+
+Settings
+
+- config.toml now holds only what you changed. Everything else comes from
+  Mixxx Access itself, so improved default keys in new versions reach you.
+- Settings files of version 1.0 held a copy of every key, which kept the
+  old keys forever. They are converted once on the first start; the old
+  file is kept as config.toml.bak.
+- The raw [[keys]] entries for advanced users still work.
+
+Screen reader
+
+- Buttons in Mixxx's window (loop, key lock, quantize and others) now
+  report "on" or "off" when you press them. Before, NVDA said nothing when
+  a button switched.
+
+Fixes and smaller changes
+
+- Play on a deck without a track says "Deck 1 has no track loaded".
+- Adding to the Auto DJ queue with no track selected in the library says
+  so, instead of confirming.
+- "Say the hotcues" covers hotcues 1 to 16.
+- A held key (nudge, fast seek, loop roll) can no longer leave the button
+  pressed when Mixxx answers late.
+- Writing the widget list no longer times out on big skins.
+- KEYS.txt explains which keys work while held and marks the keys that
+  repeat when held.
+- Changes.txt (this file) comes with the program.
+
+
+Version 1.0
+-----------
+
+First release.

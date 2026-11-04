@@ -1,0 +1,1947 @@
+# Every function Mixxx Access offers, in the order the key editor lists
+# them. Each one has a fixed id (used in config.toml), a name, a category,
+# its default keys (may be none) and the same fields as a [[keys]] entry in
+# config.toml (action, group, control...).
+#
+# Templates: "values" repeats an entry for each value, replacing {n} in id,
+# name and the string fields ({name} with the matching "names" entry, or the
+# value, and {i} with the value's position, 1 for the first). "values2"
+# repeats again with {m}. "keys_each" gives each copy its own default key
+# ("" = none).
+#
+# Deck functions act on the current deck; the key editor can also give them
+# a key for one fixed deck ("play@deck2").
+
+# --- Decks -----------------------------------------------------------------
+
+[[function]]
+id = "select_deck_1"
+name = "Select deck 1"
+category = "Decks"
+keys = ["ctrl+alt+1"]
+action = "select_deck"
+deck = 1
+
+[[function]]
+id = "select_deck_2"
+name = "Select deck 2"
+category = "Decks"
+keys = ["ctrl+alt+2"]
+action = "select_deck"
+deck = 2
+
+[[function]]
+id = "select_deck_3"
+name = "Select deck 3"
+category = "Decks"
+keys = ["ctrl+alt+3"]
+action = "select_deck"
+deck = 3
+
+[[function]]
+id = "select_deck_4"
+name = "Select deck 4"
+category = "Decks"
+keys = ["ctrl+alt+4"]
+action = "select_deck"
+deck = 4
+
+# --- Transport ---------------------------------------------------------------
+
+[[function]]
+id = "play"
+name = "Play / pause"
+category = "Transport"
+keys = ["ctrl+alt+p"]
+action = "toggle"
+control = "play"
+
+[[function]]
+id = "cue"
+name = "Cue; hold to play from the cue point"
+category = "Transport"
+keys = ["ctrl+alt+c"]
+action = "hold"
+control = "cue_default"
+
+[[function]]
+id = "cue_play"
+name = "Play from the cue point"
+category = "Transport"
+keys = ["ctrl+alt+shift+p"]
+action = "press"
+control = "cue_gotoandplay"
+
+[[function]]
+id = "cue_stop"
+name = "Go to the cue point and stop"
+category = "Transport"
+action = "press"
+control = "cue_gotoandstop"
+
+[[function]]
+id = "cue_set"
+name = "Set the cue point here"
+category = "Transport"
+action = "press"
+control = "cue_set"
+confirm = "cue point set"
+
+[[function]]
+id = "start_play"
+name = "Play from the start of the track"
+category = "Transport"
+action = "press"
+control = "start_play"
+
+[[function]]
+id = "start_stop"
+name = "Go to the start of the track and stop"
+category = "Transport"
+action = "press"
+control = "start_stop"
+
+[[function]]
+id = "jump_end"
+name = "Jump to the end of the track"
+category = "Transport"
+action = "press"
+control = "end"
+
+[[function]]
+id = "stop"
+name = "Stop"
+category = "Transport"
+action = "press"
+control = "stop"
+
+[[function]]
+id = "sync"
+name = "Sync on / off"
+category = "Transport"
+keys = ["ctrl+alt+s"]
+action = "toggle"
+control = "sync_enabled"
+
+[[function]]
+id = "sync_once"
+name = "Sync once (match tempo and beats now)"
+category = "Transport"
+action = "press"
+control = "beatsync"
+confirm = "synced"
+
+[[function]]
+id = "sync_leader"
+name = "Sync leader on / off"
+category = "Transport"
+action = "toggle"
+control = "sync_leader"
+label = "sync leader"
+
+[[function]]
+id = "keylock"
+name = "Key lock on / off"
+category = "Transport"
+keys = ["ctrl+alt+k"]
+action = "toggle"
+control = "keylock"
+
+[[function]]
+id = "headphones"
+name = "Headphones (cue) on / off"
+category = "Transport"
+keys = ["ctrl+alt+h"]
+action = "toggle"
+control = "pfl"
+
+[[function]]
+id = "load"
+name = "Load the selected track"
+category = "Transport"
+keys = ["ctrl+alt+o"]
+action = "press"
+control = "LoadSelectedTrack"
+
+[[function]]
+id = "load_play"
+name = "Load the selected track and play"
+category = "Transport"
+action = "press"
+control = "LoadSelectedTrackAndPlay"
+
+[[function]]
+id = "eject"
+name = "Eject"
+category = "Transport"
+keys = ["ctrl+alt+e"]
+action = "press"
+control = "eject"
+
+[[function]]
+id = "quantize"
+name = "Quantize on / off"
+category = "Transport"
+keys = ["ctrl+alt+y"]
+action = "toggle"
+control = "quantize"
+
+[[function]]
+id = "slip"
+name = "Slip mode on / off"
+category = "Transport"
+keys = ["ctrl+alt+shift+y"]
+action = "toggle"
+control = "slip_enabled"
+
+[[function]]
+id = "reverse"
+name = "Reverse play on / off"
+category = "Transport"
+action = "toggle"
+control = "reverse"
+label = "reverse"
+
+[[function]]
+id = "repeat"
+name = "Repeat the track on / off"
+category = "Transport"
+action = "toggle"
+control = "repeat"
+label = "repeat"
+
+[[function]]
+id = "mute"
+name = "Mute on / off"
+category = "Transport"
+action = "toggle"
+control = "mute"
+label = "mute"
+
+[[function]]
+id = "orientation_left"
+name = "Put on the left side of the crossfader"
+category = "Transport"
+action = "set"
+control = "orientation"
+value = 0.0
+confirm = "crossfader left side"
+
+[[function]]
+id = "orientation_center"
+name = "Take off the crossfader (center)"
+category = "Transport"
+action = "set"
+control = "orientation"
+value = 1.0
+confirm = "crossfader center, always heard"
+
+[[function]]
+id = "orientation_right"
+name = "Put on the right side of the crossfader"
+category = "Transport"
+action = "set"
+control = "orientation"
+value = 2.0
+confirm = "crossfader right side"
+
+# --- Nudge and seek ----------------------------------------------------------
+# These work while the key is held, like the buttons on a DJ controller.
+
+[[function]]
+id = "nudge_slower"
+name = "Nudge slower while held"
+category = "Nudge and seek"
+keys = ["ctrl+alt+semicolon"]
+action = "hold"
+control = "rate_temp_down"
+
+[[function]]
+id = "nudge_faster"
+name = "Nudge faster while held"
+category = "Nudge and seek"
+keys = ["ctrl+alt+quote"]
+action = "hold"
+control = "rate_temp_up"
+
+[[function]]
+id = "nudge_slower_small"
+name = "Nudge slightly slower while held"
+category = "Nudge and seek"
+action = "hold"
+control = "rate_temp_down_small"
+
+[[function]]
+id = "nudge_faster_small"
+name = "Nudge slightly faster while held"
+category = "Nudge and seek"
+action = "hold"
+control = "rate_temp_up_small"
+
+[[function]]
+id = "rewind"
+name = "Fast rewind while held"
+category = "Nudge and seek"
+keys = ["ctrl+alt+shift+semicolon"]
+action = "hold"
+control = "back"
+report = "time_elapsed"
+report_label = "at"
+report_format = "time"
+
+[[function]]
+id = "fast_forward"
+name = "Fast forward while held"
+category = "Nudge and seek"
+keys = ["ctrl+alt+shift+quote"]
+action = "hold"
+control = "fwd"
+report = "time_elapsed"
+report_label = "at"
+report_format = "time"
+
+# --- Beat jump ---------------------------------------------------------------
+
+[[function]]
+id = "beatjump_back"
+name = "Beat jump back"
+category = "Beat jump"
+keys = ["ctrl+alt+comma"]
+action = "press"
+control = "beatjump_backward"
+
+[[function]]
+id = "beatjump_forward"
+name = "Beat jump forward"
+category = "Beat jump"
+keys = ["ctrl+alt+period"]
+action = "press"
+control = "beatjump_forward"
+
+[[function]]
+id = "beatjump_size_double"
+name = "Double the beat jump size"
+category = "Beat jump"
+keys = ["ctrl+alt+slash"]
+action = "press"
+control = "beatjump_size_double"
+report = "beatjump_size"
+report_label = "beat jump"
+report_format = "number"
+
+[[function]]
+id = "beatjump_size_halve"
+name = "Halve the beat jump size"
+category = "Beat jump"
+keys = ["ctrl+alt+shift+slash"]
+action = "press"
+control = "beatjump_size_halve"
+report = "beatjump_size"
+report_label = "beat jump"
+report_format = "number"
+
+[[function]]
+id = "beatjump_{n}_back"
+name = "Beat jump {name} back"
+category = "Beat jump"
+values = ["0.5", "1", "2", "4", "8", "16", "32", "64"]
+names = ["half a beat", "1 beat", "2 beats", "4 beats", "8 beats", "16 beats", "32 beats", "64 beats"]
+action = "press"
+control = "beatjump_{n}_backward"
+
+[[function]]
+id = "beatjump_{n}_forward"
+name = "Beat jump {name} forward"
+category = "Beat jump"
+values = ["0.5", "1", "2", "4", "8", "16", "32", "64"]
+names = ["half a beat", "1 beat", "2 beats", "4 beats", "8 beats", "16 beats", "32 beats", "64 beats"]
+action = "press"
+control = "beatjump_{n}_forward"
+
+# --- Loops -------------------------------------------------------------------
+
+[[function]]
+id = "loop"
+name = "Loop on / off"
+category = "Loops"
+keys = ["ctrl+alt+l"]
+action = "press"
+control = "beatloop_activate"
+label = "loop"
+
+[[function]]
+id = "reloop"
+name = "Reloop"
+category = "Loops"
+keys = ["ctrl+alt+shift+l"]
+action = "press"
+control = "reloop_toggle"
+
+[[function]]
+id = "loop_double"
+name = "Double the loop size"
+category = "Loops"
+keys = ["ctrl+alt+shift+period"]
+action = "press"
+control = "loop_double"
+report = "beatloop_size"
+report_label = "loop"
+report_format = "number"
+
+[[function]]
+id = "loop_halve"
+name = "Halve the loop size"
+category = "Loops"
+keys = ["ctrl+alt+shift+comma"]
+action = "press"
+control = "loop_halve"
+report = "beatloop_size"
+report_label = "loop"
+report_format = "number"
+
+[[function]]
+id = "loop_in"
+name = "Loop in at the current position"
+category = "Loops"
+keys = ["ctrl+alt+openbracket"]
+action = "marker"
+control = "loop_in"
+report = "loop_start_position"
+label = "loop in"
+
+[[function]]
+id = "loop_out"
+name = "Loop out at the current position"
+category = "Loops"
+keys = ["ctrl+alt+closebracket"]
+action = "marker"
+control = "loop_out"
+report = "loop_end_position"
+label = "loop out"
+
+[[function]]
+id = "loop_remove"
+name = "Remove the loop"
+category = "Loops"
+action = "press"
+control = "loop_remove"
+confirm = "loop removed"
+
+[[function]]
+id = "loop_roll"
+name = "Loop roll while held"
+category = "Loops"
+keys = ["ctrl+alt+shift+openbracket"]
+action = "hold"
+control = "beatlooproll_activate"
+
+[[function]]
+id = "reverse_roll"
+name = "Reverse roll (censor) while held"
+category = "Loops"
+keys = ["ctrl+alt+shift+closebracket"]
+action = "hold"
+control = "reverseroll"
+
+[[function]]
+id = "beatloop_{n}"
+name = "Loop of {name} on / off"
+category = "Loops"
+values = ["0.125", "0.25", "0.5", "1", "2", "4", "8", "16", "32", "64"]
+names = ["1/8 beat", "1/4 beat", "1/2 beat", "1 beat", "2 beats", "4 beats", "8 beats", "16 beats", "32 beats", "64 beats"]
+action = "press"
+control = "beatloop_{n}_toggle"
+
+[[function]]
+id = "loop_roll_{n}"
+name = "Loop roll of {name} while held"
+category = "Loops"
+values = ["0.125", "0.25", "0.5", "1", "2", "4", "8", "16", "32", "64"]
+names = ["1/8 beat", "1/4 beat", "1/2 beat", "1 beat", "2 beats", "4 beats", "8 beats", "16 beats", "32 beats", "64 beats"]
+action = "hold"
+control = "beatlooproll_{n}_activate"
+
+# --- Hotcues -----------------------------------------------------------------
+
+[[function]]
+id = "hotcue_{n}"
+name = "Hotcue {n}, set or jump"
+category = "Hotcues"
+values = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16"]
+keys_each = ["ctrl+alt+f1", "ctrl+alt+f2", "ctrl+alt+f3", "ctrl+alt+f4", "ctrl+alt+f5", "ctrl+alt+f6", "ctrl+alt+f7", "ctrl+alt+f8"]
+action = "press"
+control = "hotcue_{n}_activate"
+
+[[function]]
+id = "hotcue_{n}_clear"
+name = "Clear hotcue {n}"
+category = "Hotcues"
+values = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16"]
+keys_each = ["ctrl+alt+shift+f1", "ctrl+alt+shift+f2", "ctrl+alt+shift+f3", "ctrl+alt+shift+f4", "ctrl+alt+shift+f5", "ctrl+alt+shift+f6", "ctrl+alt+shift+f7", "ctrl+alt+shift+f8"]
+action = "press"
+control = "hotcue_{n}_clear"
+
+[[function]]
+id = "say_hotcues"
+name = "Say the hotcues"
+category = "Hotcues"
+keys = ["ctrl+alt+f9"]
+action = "say"
+what = "hotcues"
+
+# --- Markers -----------------------------------------------------------------
+# A marker key sets the marker, or jumps to it when it is already set.
+
+[[function]]
+id = "intro_start"
+name = "Intro start, set or jump"
+category = "Markers"
+keys = ["ctrl+alt+5"]
+action = "marker"
+control = "intro_start_activate"
+report = "intro_start_position"
+label = "intro start"
+
+[[function]]
+id = "intro_end"
+name = "Intro end, set or jump"
+category = "Markers"
+keys = ["ctrl+alt+6"]
+action = "marker"
+control = "intro_end_activate"
+report = "intro_end_position"
+label = "intro end"
+
+[[function]]
+id = "outro_start"
+name = "Outro start, set or jump"
+category = "Markers"
+keys = ["ctrl+alt+7"]
+action = "marker"
+control = "outro_start_activate"
+report = "outro_start_position"
+label = "outro start"
+
+[[function]]
+id = "outro_end"
+name = "Outro end, set or jump"
+category = "Markers"
+keys = ["ctrl+alt+8"]
+action = "marker"
+control = "outro_end_activate"
+report = "outro_end_position"
+label = "outro end"
+
+[[function]]
+id = "clear_marker"
+name = "Clear the marker last set or jumped to"
+category = "Markers"
+keys = ["ctrl+alt+backspace"]
+action = "clear_marker"
+
+[[function]]
+id = "{n}_clear"
+name = "Clear the {name}"
+category = "Markers"
+values = ["intro_start", "intro_end", "outro_start", "outro_end"]
+names = ["intro start", "intro end", "outro start", "outro end"]
+action = "press"
+control = "{n}_clear"
+confirm = "{name} cleared"
+
+# --- Tempo and key -------------------------------------------------------------
+
+[[function]]
+id = "tempo_up"
+name = "Tempo up"
+category = "Tempo and key"
+keys = ["ctrl+alt+r"]
+action = "press"
+control = "rate_perm_up_small"
+repeat = true
+report = "bpm"
+report_label = "tempo"
+report_format = "bpm_precise"
+
+[[function]]
+id = "tempo_down"
+name = "Tempo down"
+category = "Tempo and key"
+keys = ["ctrl+alt+shift+r"]
+action = "press"
+control = "rate_perm_down_small"
+repeat = true
+report = "bpm"
+report_label = "tempo"
+report_format = "bpm_precise"
+
+[[function]]
+id = "tempo_up_big"
+name = "Tempo up a big step"
+category = "Tempo and key"
+action = "press"
+control = "rate_perm_up"
+repeat = true
+report = "visual_bpm"
+report_label = "tempo"
+report_format = "bpm"
+
+[[function]]
+id = "tempo_down_big"
+name = "Tempo down a big step"
+category = "Tempo and key"
+action = "press"
+control = "rate_perm_down"
+repeat = true
+report = "visual_bpm"
+report_label = "tempo"
+report_format = "bpm"
+
+[[function]]
+id = "tempo_reset"
+name = "Reset the tempo"
+category = "Tempo and key"
+keys = ["ctrl+alt+shift+0"]
+action = "press"
+control = "rate_set_zero"
+report = "visual_bpm"
+report_label = "tempo reset,"
+report_format = "bpm"
+
+[[function]]
+id = "tempo_tap"
+name = "Tap the playback tempo"
+category = "Tempo and key"
+action = "press"
+control = "tempo_tap"
+report = "visual_bpm"
+report_label = "tempo"
+report_format = "bpm"
+
+[[function]]
+id = "key_up"
+name = "Key up a semitone"
+category = "Tempo and key"
+keys = ["ctrl+alt+plus"]
+action = "press"
+control = "pitch_up"
+report = "visual_key"
+report_label = "key"
+report_format = "key"
+
+[[function]]
+id = "key_down"
+name = "Key down a semitone"
+category = "Tempo and key"
+keys = ["ctrl+alt+minus"]
+action = "press"
+control = "pitch_down"
+report = "visual_key"
+report_label = "key"
+report_format = "key"
+
+[[function]]
+id = "key_up_small"
+name = "Key up a little"
+category = "Tempo and key"
+action = "press"
+control = "pitch_up_small"
+report = "visual_key"
+report_label = "key"
+report_format = "key"
+
+[[function]]
+id = "key_down_small"
+name = "Key down a little"
+category = "Tempo and key"
+action = "press"
+control = "pitch_down_small"
+report = "visual_key"
+report_label = "key"
+report_format = "key"
+
+[[function]]
+id = "key_reset"
+name = "Reset the key"
+category = "Tempo and key"
+keys = ["ctrl+alt+shift+minus"]
+action = "press"
+control = "reset_key"
+report = "visual_key"
+report_label = "key reset,"
+report_format = "key"
+
+[[function]]
+id = "key_match"
+name = "Match the key to the other deck"
+category = "Tempo and key"
+keys = ["ctrl+alt+shift+plus"]
+action = "press"
+control = "sync_key"
+report = "visual_key"
+report_label = "key matched,"
+report_format = "key"
+
+# --- Beatmatching ----------------------------------------------------------------
+# Matching by ear and by numbers, without Mixxx's sync: say the exact BPM,
+# compare with the deck being mixed against, then use the tempo and nudge keys.
+
+[[function]]
+id = "beatmatch"
+name = "Compare tempo and beats with the other deck"
+category = "Beatmatching"
+keys = ["ctrl+alt+shift+n"]
+action = "beatmatch"
+
+[[function]]
+id = "beatmatch_monitor"
+name = "Beatmatch monitor on / off (repeats the comparison until in sync)"
+category = "Beatmatching"
+keys = ["ctrl+alt+shift+h"]
+action = "beatmatch_monitor"
+
+[[function]]
+id = "say_bpm"
+name = "Say the exact BPM"
+category = "Beatmatching"
+keys = ["ctrl+alt+shift+backspace"]
+action = "say_control"
+control = "bpm"
+# Just "120.00 BPM": the key already says which deck.
+label = ""
+format = "bpm_precise"
+
+[[function]]
+id = "say_bpm_deck_{n}"
+name = "Say the exact BPM of deck {n}"
+category = "Beatmatching"
+values = ["1", "2", "3", "4"]
+keys_each = ["ctrl+alt+shift+left", "ctrl+alt+shift+right", "ctrl+alt+shift+up", "ctrl+alt+shift+down"]
+action = "say_control"
+group = "[Channel{n}]"
+control = "bpm"
+label = ""
+format = "bpm_precise"
+
+# --- Mixer ---------------------------------------------------------------------
+
+[[function]]
+id = "volume_up"
+name = "Volume up"
+category = "Mixer"
+keys = ["ctrl+alt+pageup"]
+action = "adjust"
+control = "volume"
+step = 0.05
+label = "volume"
+
+[[function]]
+id = "volume_down"
+name = "Volume down"
+category = "Mixer"
+keys = ["ctrl+alt+pagedown"]
+action = "adjust"
+control = "volume"
+step = -0.05
+label = "volume"
+
+[[function]]
+id = "volume_full"
+name = "Volume to full"
+category = "Mixer"
+action = "set"
+control = "volume"
+value = 1.0
+confirm = "volume full"
+
+[[function]]
+id = "gain_up"
+name = "Gain up"
+category = "Mixer"
+keys = ["ctrl+alt+shift+pageup"]
+action = "adjust"
+control = "pregain"
+step = 0.05
+label = "gain"
+format = "offset"
+
+[[function]]
+id = "gain_down"
+name = "Gain down"
+category = "Mixer"
+keys = ["ctrl+alt+shift+pagedown"]
+action = "adjust"
+control = "pregain"
+step = -0.05
+label = "gain"
+format = "offset"
+
+[[function]]
+id = "gain_reset"
+name = "Reset the gain"
+category = "Mixer"
+action = "press"
+control = "pregain_set_default"
+confirm = "gain reset"
+
+[[function]]
+id = "crossfader_right"
+name = "Crossfader right"
+category = "Mixer"
+keys = ["ctrl+alt+m"]
+action = "adjust"
+group = "[Master]"
+control = "crossfader"
+step = 0.05
+label = "crossfader"
+format = "balance"
+
+[[function]]
+id = "crossfader_left"
+name = "Crossfader left"
+category = "Mixer"
+keys = ["ctrl+alt+shift+m"]
+action = "adjust"
+group = "[Master]"
+control = "crossfader"
+step = -0.05
+label = "crossfader"
+format = "balance"
+
+[[function]]
+id = "crossfader_center"
+name = "Crossfader to the center"
+category = "Mixer"
+keys = ["ctrl+alt+backslash"]
+action = "set"
+group = "[Master]"
+control = "crossfader"
+value = 0.0
+confirm = "crossfader center"
+
+[[function]]
+id = "crossfader_full_left"
+name = "Crossfader fully left"
+category = "Mixer"
+action = "set"
+group = "[Master]"
+control = "crossfader"
+value = -1.0
+confirm = "crossfader fully left"
+
+[[function]]
+id = "crossfader_full_right"
+name = "Crossfader fully right"
+category = "Mixer"
+action = "set"
+group = "[Master]"
+control = "crossfader"
+value = 1.0
+confirm = "crossfader fully right"
+
+[[function]]
+id = "main_volume_up"
+name = "Main output volume up"
+category = "Mixer"
+action = "adjust"
+group = "[Master]"
+control = "gain"
+step = 0.05
+label = "main volume"
+
+[[function]]
+id = "main_volume_down"
+name = "Main output volume down"
+category = "Mixer"
+action = "adjust"
+group = "[Master]"
+control = "gain"
+step = -0.05
+label = "main volume"
+
+[[function]]
+id = "balance_left"
+name = "Main output balance left"
+category = "Mixer"
+action = "adjust"
+group = "[Master]"
+control = "balance"
+step = -0.05
+label = "balance"
+format = "balance"
+
+[[function]]
+id = "balance_right"
+name = "Main output balance right"
+category = "Mixer"
+action = "adjust"
+group = "[Master]"
+control = "balance"
+step = 0.05
+label = "balance"
+format = "balance"
+
+# --- EQ and filter ----------------------------------------------------------------
+
+[[function]]
+id = "{n}_up"
+name = "{name} up"
+category = "EQ and filter"
+values = ["low", "mid", "high"]
+names = ["Low", "Mid", "High"]
+keys_each = ["ctrl+alt+z", "ctrl+alt+x", "ctrl+alt+v"]
+action = "adjust"
+group = "[EqualizerRack1_[Channel{deck}]_Effect1]"
+control = "parameter{i}"
+step = 0.05
+label = "{n}"
+format = "offset"
+
+[[function]]
+id = "{n}_down"
+name = "{name} down"
+category = "EQ and filter"
+values = ["low", "mid", "high"]
+names = ["Low", "Mid", "High"]
+keys_each = ["ctrl+alt+shift+z", "ctrl+alt+shift+x", "ctrl+alt+shift+v"]
+action = "adjust"
+group = "[EqualizerRack1_[Channel{deck}]_Effect1]"
+control = "parameter{i}"
+step = -0.05
+label = "{n}"
+format = "offset"
+
+[[function]]
+id = "{n}_reset"
+name = "Reset {name}"
+category = "EQ and filter"
+values = ["low", "mid", "high"]
+action = "press"
+group = "[EqualizerRack1_[Channel{deck}]_Effect1]"
+control = "parameter{i}_set_default"
+confirm = "{n} reset"
+
+[[function]]
+id = "{n}_kill"
+name = "{name} kill on / off"
+category = "EQ and filter"
+values = ["low", "mid", "high"]
+names = ["Low", "Mid", "High"]
+keys_each = ["ctrl+alt+shift+d"]
+action = "toggle"
+group = "[EqualizerRack1_[Channel{deck}]_Effect1]"
+control = "button_parameter{i}"
+label = "{n} kill"
+
+[[function]]
+id = "filter_up"
+name = "Filter up"
+category = "EQ and filter"
+keys = ["ctrl+alt+f"]
+action = "adjust"
+group = "[QuickEffectRack1_[Channel{deck}]]"
+control = "super1"
+step = 0.05
+label = "filter"
+format = "offset"
+
+[[function]]
+id = "filter_down"
+name = "Filter down"
+category = "EQ and filter"
+keys = ["ctrl+alt+shift+f"]
+action = "adjust"
+group = "[QuickEffectRack1_[Channel{deck}]]"
+control = "super1"
+step = -0.05
+label = "filter"
+format = "offset"
+
+[[function]]
+id = "filter_center"
+name = "Filter to the center"
+category = "EQ and filter"
+keys = ["ctrl+alt+shift+backslash"]
+action = "set"
+group = "[QuickEffectRack1_[Channel{deck}]]"
+control = "super1"
+value = 0.5
+confirm = "filter center"
+
+[[function]]
+id = "quick_effect"
+name = "Quick effect (filter) on / off"
+category = "EQ and filter"
+keys = ["ctrl+alt+shift+end"]
+action = "toggle"
+group = "[QuickEffectRack1_[Channel{deck}]]"
+control = "enabled"
+label = "quick effect"
+
+# --- Headphones ------------------------------------------------------------------
+
+[[function]]
+id = "headmix_main"
+name = "Headphone mix toward main"
+category = "Headphones"
+keys = ["ctrl+alt+home"]
+action = "adjust"
+group = "[Master]"
+control = "headMix"
+step = 0.1
+label = "headphone mix"
+format = "cue_main"
+
+[[function]]
+id = "headmix_cue"
+name = "Headphone mix toward cue"
+category = "Headphones"
+keys = ["ctrl+alt+end"]
+action = "adjust"
+group = "[Master]"
+control = "headMix"
+step = -0.1
+label = "headphone mix"
+format = "cue_main"
+
+[[function]]
+id = "headmix_cue_only"
+name = "Headphones: cue only"
+category = "Headphones"
+action = "set"
+group = "[Master]"
+control = "headMix"
+value = -1.0
+confirm = "headphones cue only"
+
+[[function]]
+id = "headmix_center"
+name = "Headphones: half cue, half main"
+category = "Headphones"
+action = "set"
+group = "[Master]"
+control = "headMix"
+value = 0.0
+confirm = "headphone mix center"
+
+[[function]]
+id = "headmix_main_only"
+name = "Headphones: main only"
+category = "Headphones"
+action = "set"
+group = "[Master]"
+control = "headMix"
+value = 1.0
+confirm = "headphones main only"
+
+[[function]]
+id = "split_cue"
+name = "Split cue on / off"
+category = "Headphones"
+keys = ["ctrl+alt+shift+home"]
+action = "toggle"
+group = "[Master]"
+control = "headSplit"
+label = "split cue"
+
+[[function]]
+id = "headphone_volume_up"
+name = "Headphone volume up"
+category = "Headphones"
+action = "adjust"
+group = "[Master]"
+control = "headGain"
+step = 0.05
+label = "headphone volume"
+
+[[function]]
+id = "headphone_volume_down"
+name = "Headphone volume down"
+category = "Headphones"
+action = "adjust"
+group = "[Master]"
+control = "headGain"
+step = -0.05
+label = "headphone volume"
+
+# --- Beat grid -------------------------------------------------------------------
+# Turn on grid clicks, play the track and listen: the clicks are the grid.
+
+[[function]]
+id = "grid_clicks"
+name = "Beat grid clicks on / off"
+category = "Beat grid"
+keys = ["ctrl+alt+g"]
+action = "beatgrid_clicks"
+
+[[function]]
+id = "grid_later"
+name = "Move the beat grid 5 milliseconds later"
+category = "Beat grid"
+keys = ["ctrl+alt+w"]
+action = "beatgrid_move"
+step = 1.0
+
+[[function]]
+id = "grid_earlier"
+name = "Move the beat grid 5 milliseconds earlier"
+category = "Beat grid"
+keys = ["ctrl+alt+shift+w"]
+action = "beatgrid_move"
+step = -1.0
+
+[[function]]
+id = "grid_faster"
+name = "Beat grid tempo faster"
+category = "Beat grid"
+keys = ["ctrl+alt+j"]
+action = "press"
+control = "beats_adjust_faster"
+repeat = true
+report = "file_bpm"
+report_label = "grid tempo"
+report_format = "bpm_precise"
+
+[[function]]
+id = "grid_slower"
+name = "Beat grid tempo slower"
+category = "Beat grid"
+keys = ["ctrl+alt+shift+j"]
+action = "press"
+control = "beats_adjust_slower"
+repeat = true
+report = "file_bpm"
+report_label = "grid tempo"
+report_format = "bpm_precise"
+
+[[function]]
+id = "grid_beat_here"
+name = "Set a beat at the current position"
+category = "Beat grid"
+keys = ["ctrl+alt+shift+g"]
+action = "press"
+control = "beats_translate_curpos"
+confirm = "beat set here"
+
+[[function]]
+id = "grid_align"
+name = "Line up the beat grid with the other deck"
+category = "Beat grid"
+action = "press"
+control = "beats_translate_match_alignment"
+confirm = "grid lined up with the other deck"
+
+[[function]]
+id = "bpm_halve"
+name = "Halve the BPM"
+category = "Beat grid"
+keys = ["ctrl+alt+9"]
+action = "press"
+control = "beats_set_halve"
+report = "file_bpm"
+report_label = "halved,"
+report_format = "bpm_precise"
+
+[[function]]
+id = "bpm_double"
+name = "Double the BPM"
+category = "Beat grid"
+keys = ["ctrl+alt+0"]
+action = "press"
+control = "beats_set_double"
+report = "file_bpm"
+report_label = "doubled,"
+report_format = "bpm_precise"
+
+[[function]]
+id = "grid_tap"
+name = "Tap the BPM of the track (beat grid)"
+category = "Beat grid"
+keys = ["ctrl+alt+shift+b"]
+action = "beatgrid_tap"
+
+[[function]]
+id = "grid_offset"
+name = "Say how far the playhead is from the beat grid"
+category = "Beat grid"
+keys = ["ctrl+alt+shift+t"]
+action = "say"
+what = "grid_offset"
+
+[[function]]
+id = "grid_undo"
+name = "Undo the last beat grid change"
+category = "Beat grid"
+keys = ["ctrl+alt+u"]
+action = "press"
+control = "beats_undo_adjustment"
+report = "file_bpm"
+report_label = "grid change undone, grid tempo"
+report_format = "bpm_precise"
+
+[[function]]
+id = "grid_lock"
+name = "Beat grid lock on / off"
+category = "Beat grid"
+keys = ["ctrl+alt+shift+k"]
+action = "toggle"
+control = "bpmlock"
+
+# --- Library -----------------------------------------------------------------------
+# Select tracks with Mixxx's own library keys (arrows in the track list).
+
+[[function]]
+id = "load_to_deck_{n}"
+name = "Load the selected track to deck {n}"
+category = "Library"
+values = ["1", "2", "3", "4"]
+keys_each = ["ctrl+alt+shift+1", "ctrl+alt+shift+2", "ctrl+alt+shift+3", "ctrl+alt+shift+4"]
+action = "press"
+group = "[Channel{n}]"
+control = "LoadSelectedTrack"
+label = "load the selected track to deck {n}"
+
+[[function]]
+id = "say_selected_track"
+name = "Say the selected track"
+category = "Library"
+keys = ["ctrl+alt+shift+i"]
+action = "say"
+what = "selected_track"
+
+[[function]]
+id = "preview"
+name = "Preview the selected track, or stop the preview"
+category = "Library"
+keys = ["ctrl+alt+shift+o"]
+action = "preview"
+
+[[function]]
+id = "library_search"
+name = "Go to the library search"
+category = "Library"
+keys = ["ctrl+alt+f11"]
+action = "set"
+group = "[Library]"
+control = "focused_widget"
+value = 1.0
+
+[[function]]
+id = "library_tracks"
+name = "Go to the library track list"
+category = "Library"
+keys = ["ctrl+alt+shift+f11"]
+action = "set"
+group = "[Library]"
+control = "focused_widget"
+value = 3.0
+
+[[function]]
+id = "library_sidebar"
+name = "Go to the library sidebar"
+category = "Library"
+action = "set"
+group = "[Library]"
+control = "focused_widget"
+value = 2.0
+
+[[function]]
+id = "library_font_bigger"
+name = "Library text bigger"
+category = "Library"
+action = "press"
+group = "[Library]"
+control = "font_size_increment"
+confirm = "bigger"
+
+[[function]]
+id = "library_font_smaller"
+name = "Library text smaller"
+category = "Library"
+action = "press"
+group = "[Library]"
+control = "font_size_decrement"
+confirm = "smaller"
+
+[[function]]
+id = "maximize_library"
+name = "Maximized library on / off"
+category = "Library"
+action = "toggle"
+group = "[Master]"
+control = "maximize_library"
+label = "maximized library"
+
+# --- Auto DJ -------------------------------------------------------------------------
+
+[[function]]
+id = "autodj"
+name = "Auto DJ on / off"
+category = "Auto DJ"
+keys = ["ctrl+alt+shift+a"]
+action = "toggle"
+group = "[AutoDJ]"
+control = "enabled"
+label = "Auto DJ"
+
+[[function]]
+id = "autodj_fade"
+name = "Auto DJ: fade to the next track now"
+category = "Auto DJ"
+keys = ["ctrl+alt+f10"]
+action = "press"
+group = "[AutoDJ]"
+control = "fade_now"
+confirm = "fading"
+
+[[function]]
+id = "autodj_skip"
+name = "Auto DJ: skip the next track"
+category = "Auto DJ"
+keys = ["ctrl+alt+shift+f10"]
+action = "press"
+group = "[AutoDJ]"
+control = "skip_next"
+confirm = "next track skipped"
+
+[[function]]
+id = "autodj_add"
+name = "Add the selected track to the Auto DJ queue"
+category = "Auto DJ"
+keys = ["ctrl+alt+shift+q"]
+action = "press"
+group = "[Library]"
+control = "AutoDjAddBottom"
+confirm = "added to the Auto DJ queue"
+
+[[function]]
+id = "autodj_add_top"
+name = "Add the selected track to the top of the Auto DJ queue"
+category = "Auto DJ"
+keys = ["ctrl+alt+d"]
+action = "press"
+group = "[Library]"
+control = "AutoDjAddTop"
+confirm = "added to the top of the Auto DJ queue"
+
+[[function]]
+id = "autodj_replace"
+name = "Replace the Auto DJ queue with the selected tracks"
+category = "Auto DJ"
+action = "press"
+group = "[Library]"
+control = "AutoDjAddReplace"
+confirm = "Auto DJ queue replaced"
+
+[[function]]
+id = "autodj_shuffle"
+name = "Shuffle the Auto DJ queue"
+category = "Auto DJ"
+keys = ["ctrl+alt+shift+u"]
+action = "press"
+group = "[AutoDJ]"
+control = "shuffle_playlist"
+confirm = "Auto DJ queue shuffled"
+
+[[function]]
+id = "autodj_random"
+name = "Add a random track to the Auto DJ queue"
+category = "Auto DJ"
+action = "press"
+group = "[AutoDJ]"
+control = "add_random_track"
+confirm = "random track added"
+
+# --- Preview deck ----------------------------------------------------------------------
+
+[[function]]
+id = "preview_play"
+name = "Preview deck play / pause"
+category = "Preview deck"
+action = "toggle"
+group = "[PreviewDeck1]"
+control = "play"
+label = "preview"
+
+[[function]]
+id = "preview_beatjump_back"
+name = "Preview deck beat jump back"
+category = "Preview deck"
+action = "press"
+group = "[PreviewDeck1]"
+control = "beatjump_backward"
+
+[[function]]
+id = "preview_beatjump_forward"
+name = "Preview deck beat jump forward"
+category = "Preview deck"
+action = "press"
+group = "[PreviewDeck1]"
+control = "beatjump_forward"
+
+[[function]]
+id = "preview_rewind"
+name = "Preview deck fast rewind while held"
+category = "Preview deck"
+action = "hold"
+group = "[PreviewDeck1]"
+control = "back"
+report = "time_elapsed"
+report_label = "preview at"
+report_format = "time"
+
+[[function]]
+id = "preview_fast_forward"
+name = "Preview deck fast forward while held"
+category = "Preview deck"
+action = "hold"
+group = "[PreviewDeck1]"
+control = "fwd"
+report = "time_elapsed"
+report_label = "preview at"
+report_format = "time"
+
+[[function]]
+id = "preview_eject"
+name = "Preview deck eject"
+category = "Preview deck"
+action = "press"
+group = "[PreviewDeck1]"
+control = "eject"
+confirm = "preview ejected"
+
+# --- Samplers ------------------------------------------------------------------------
+
+[[function]]
+id = "sampler_{n}_start"
+name = "Sampler {n}: play from the start"
+category = "Samplers"
+values = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16"]
+keys_each = ["ctrl+alt+shift+5", "ctrl+alt+shift+6", "ctrl+alt+shift+7", "ctrl+alt+shift+8"]
+action = "press"
+group = "[Sampler{n}]"
+control = "cue_gotoandplay"
+label = "play sampler {n} from the start"
+
+[[function]]
+id = "sampler_{n}_play"
+name = "Sampler {n}: play / pause"
+category = "Samplers"
+values = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16"]
+action = "toggle"
+group = "[Sampler{n}]"
+control = "play"
+label = "sampler {n}"
+
+[[function]]
+id = "sampler_{n}_stop"
+name = "Sampler {n}: stop"
+category = "Samplers"
+values = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16"]
+action = "press"
+group = "[Sampler{n}]"
+control = "stop"
+label = "stop sampler {n}"
+
+[[function]]
+id = "sampler_{n}_load"
+name = "Sampler {n}: load the selected track"
+category = "Samplers"
+values = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16"]
+action = "press"
+group = "[Sampler{n}]"
+control = "LoadSelectedTrack"
+label = "load the selected track into sampler {n}"
+confirm = "loaded into sampler {n}"
+
+[[function]]
+id = "sampler_{n}_load_play"
+name = "Sampler {n}: load the selected track and play"
+category = "Samplers"
+values = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16"]
+action = "press"
+group = "[Sampler{n}]"
+control = "LoadSelectedTrackAndPlay"
+label = "load the selected track into sampler {n} and play"
+
+[[function]]
+id = "sampler_{n}_eject"
+name = "Sampler {n}: eject"
+category = "Samplers"
+values = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16"]
+action = "press"
+group = "[Sampler{n}]"
+control = "eject"
+label = "eject sampler {n}"
+confirm = "sampler {n} ejected"
+
+[[function]]
+id = "sampler_{n}_headphones"
+name = "Sampler {n}: headphones on / off"
+category = "Samplers"
+values = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16"]
+action = "toggle"
+group = "[Sampler{n}]"
+control = "pfl"
+label = "sampler {n} headphones"
+
+[[function]]
+id = "stop_samplers"
+name = "Stop all samplers"
+category = "Samplers"
+keys = ["ctrl+alt+shift+9"]
+action = "stop_samplers"
+
+# --- Microphones and auxiliary inputs ---------------------------------------------------
+
+[[function]]
+id = "microphone_{name}"
+name = "Microphone {name} on / off (talkover)"
+category = "Microphones and auxiliary"
+values = ["", "2", "3", "4"]
+names = ["1", "2", "3", "4"]
+keys_each = ["ctrl+alt+shift+s"]
+action = "toggle"
+group = "[Microphone{n}]"
+control = "talkover"
+label = "microphone {name}"
+
+[[function]]
+id = "microphone_{name}_volume_up"
+name = "Microphone {name} volume up"
+category = "Microphones and auxiliary"
+values = ["", "2", "3", "4"]
+names = ["1", "2", "3", "4"]
+action = "adjust"
+group = "[Microphone{n}]"
+control = "volume"
+step = 0.05
+label = "microphone {name} volume"
+
+[[function]]
+id = "microphone_{name}_volume_down"
+name = "Microphone {name} volume down"
+category = "Microphones and auxiliary"
+values = ["", "2", "3", "4"]
+names = ["1", "2", "3", "4"]
+action = "adjust"
+group = "[Microphone{n}]"
+control = "volume"
+step = -0.05
+label = "microphone {name} volume"
+
+[[function]]
+id = "microphone_{name}_headphones"
+name = "Microphone {name} headphones on / off"
+category = "Microphones and auxiliary"
+values = ["", "2", "3", "4"]
+names = ["1", "2", "3", "4"]
+action = "toggle"
+group = "[Microphone{n}]"
+control = "pfl"
+label = "microphone {name} headphones"
+
+[[function]]
+id = "aux_{n}"
+name = "Auxiliary input {n} on / off"
+category = "Microphones and auxiliary"
+values = ["1", "2", "3", "4"]
+action = "toggle"
+group = "[Auxiliary{n}]"
+control = "main_mix"
+label = "auxiliary input {n}"
+
+[[function]]
+id = "aux_{n}_volume_up"
+name = "Auxiliary input {n} volume up"
+category = "Microphones and auxiliary"
+values = ["1", "2", "3", "4"]
+action = "adjust"
+group = "[Auxiliary{n}]"
+control = "volume"
+step = 0.05
+label = "auxiliary {n} volume"
+
+[[function]]
+id = "aux_{n}_volume_down"
+name = "Auxiliary input {n} volume down"
+category = "Microphones and auxiliary"
+values = ["1", "2", "3", "4"]
+action = "adjust"
+group = "[Auxiliary{n}]"
+control = "volume"
+step = -0.05
+label = "auxiliary {n} volume"
+
+[[function]]
+id = "aux_{n}_headphones"
+name = "Auxiliary input {n} headphones on / off"
+category = "Microphones and auxiliary"
+values = ["1", "2", "3", "4"]
+action = "toggle"
+group = "[Auxiliary{n}]"
+control = "pfl"
+label = "auxiliary {n} headphones"
+
+[[function]]
+id = "ducking_up"
+name = "Talkover ducking stronger"
+category = "Microphones and auxiliary"
+action = "adjust"
+group = "[Master]"
+control = "duckStrength"
+step = 0.05
+label = "ducking"
+
+[[function]]
+id = "ducking_down"
+name = "Talkover ducking weaker"
+category = "Microphones and auxiliary"
+action = "adjust"
+group = "[Master]"
+control = "duckStrength"
+step = -0.05
+label = "ducking"
+
+# --- Effects ----------------------------------------------------------------------------
+# Effect units 1 to 4, each with effect slots 1 to 3. Choose effects with the
+# next / previous effect functions or the effect choosers in Mixxx's window.
+
+[[function]]
+id = "effect_unit_{n}_deck"
+name = "Effect unit {n} on the deck on / off"
+category = "Effects"
+values = ["1", "2", "3", "4"]
+keys_each = ["ctrl+alt+enter", "ctrl+alt+shift+enter"]
+action = "toggle"
+group = "[EffectRack1_EffectUnit{n}]"
+control = "group_[Channel{deck}]_enable"
+label = "effect unit {n}"
+
+[[function]]
+id = "effect_unit_{n}_main"
+name = "Effect unit {n} on the main output on / off"
+category = "Effects"
+values = ["1", "2", "3", "4"]
+action = "toggle"
+group = "[EffectRack1_EffectUnit{n}]"
+control = "group_[Master]_enable"
+label = "effect unit {n} on the main output"
+
+[[function]]
+id = "effect_unit_{n}_headphones"
+name = "Effect unit {n} on the headphones on / off"
+category = "Effects"
+values = ["1", "2", "3", "4"]
+action = "toggle"
+group = "[EffectRack1_EffectUnit{n}]"
+control = "group_[Headphone]_enable"
+label = "effect unit {n} on the headphones"
+
+[[function]]
+id = "effect_unit_{n}_microphone"
+name = "Effect unit {n} on microphone 1 on / off"
+category = "Effects"
+values = ["1", "2", "3", "4"]
+action = "toggle"
+group = "[EffectRack1_EffectUnit{n}]"
+control = "group_[Microphone]_enable"
+label = "effect unit {n} on microphone 1"
+
+[[function]]
+id = "effect_unit_{n}_on"
+name = "Effect unit {n} on / off"
+category = "Effects"
+values = ["1", "2", "3", "4"]
+action = "toggle"
+group = "[EffectRack1_EffectUnit{n}]"
+control = "enabled"
+label = "effect unit {n}"
+
+[[function]]
+id = "effect_unit_{n}_knob_up"
+name = "Effect unit {n} knob up"
+category = "Effects"
+values = ["1", "2", "3", "4"]
+action = "adjust"
+group = "[EffectRack1_EffectUnit{n}]"
+control = "super1"
+step = 0.05
+label = "effect unit {n} knob"
+
+[[function]]
+id = "effect_unit_{n}_knob_down"
+name = "Effect unit {n} knob down"
+category = "Effects"
+values = ["1", "2", "3", "4"]
+action = "adjust"
+group = "[EffectRack1_EffectUnit{n}]"
+control = "super1"
+step = -0.05
+label = "effect unit {n} knob"
+
+[[function]]
+id = "effect_unit_{n}_mix_up"
+name = "Effect unit {n} mix up (more effect)"
+category = "Effects"
+values = ["1", "2", "3", "4"]
+action = "adjust"
+group = "[EffectRack1_EffectUnit{n}]"
+control = "mix"
+step = 0.05
+label = "effect unit {n} mix"
+
+[[function]]
+id = "effect_unit_{n}_mix_down"
+name = "Effect unit {n} mix down (less effect)"
+category = "Effects"
+values = ["1", "2", "3", "4"]
+action = "adjust"
+group = "[EffectRack1_EffectUnit{n}]"
+control = "mix"
+step = -0.05
+label = "effect unit {n} mix"
+
+[[function]]
+id = "effect_{n}_{m}_next"
+name = "Effect unit {n}, effect {m}: next effect"
+category = "Effects"
+values = ["1", "2", "3", "4"]
+values2 = ["1", "2", "3"]
+keys_each = ["ctrl+alt+backquote", "", "", "ctrl+alt+shift+backquote"]
+action = "change_effect"
+group = "[EffectRack1_EffectUnit{n}_Effect{m}]"
+control = "next_effect"
+
+[[function]]
+id = "effect_{n}_{m}_previous"
+name = "Effect unit {n}, effect {m}: previous effect"
+category = "Effects"
+values = ["1", "2", "3", "4"]
+values2 = ["1", "2", "3"]
+action = "change_effect"
+group = "[EffectRack1_EffectUnit{n}_Effect{m}]"
+control = "prev_effect"
+
+[[function]]
+id = "effect_{n}_{m}_on"
+name = "Effect unit {n}, effect {m}: on / off"
+category = "Effects"
+values = ["1", "2", "3", "4"]
+values2 = ["1", "2", "3"]
+action = "toggle"
+group = "[EffectRack1_EffectUnit{n}_Effect{m}]"
+control = "enabled"
+label = "effect {m} of unit {n}"
+
+[[function]]
+id = "effect_{n}_{m}_knob_up"
+name = "Effect unit {n}, effect {m}: knob up"
+category = "Effects"
+values = ["1", "2", "3", "4"]
+values2 = ["1", "2", "3"]
+action = "adjust"
+group = "[EffectRack1_EffectUnit{n}_Effect{m}]"
+control = "meta"
+step = 0.05
+label = "effect {m} knob"
+
+[[function]]
+id = "effect_{n}_{m}_knob_down"
+name = "Effect unit {n}, effect {m}: knob down"
+category = "Effects"
+values = ["1", "2", "3", "4"]
+values2 = ["1", "2", "3"]
+action = "adjust"
+group = "[EffectRack1_EffectUnit{n}_Effect{m}]"
+control = "meta"
+step = -0.05
+label = "effect {m} knob"
+
+[[function]]
+id = "say_effects"
+name = "Say what is in the effect units"
+category = "Effects"
+keys = ["ctrl+alt+shift+f9"]
+action = "say"
+what = "effects"
+
+# --- Recording and broadcasting ------------------------------------------------------------
+
+[[function]]
+id = "recording"
+name = "Recording on / off"
+category = "Recording and broadcasting"
+keys = ["ctrl+alt+shift+c"]
+action = "press"
+group = "[Recording]"
+control = "toggle_recording"
+label = "recording on or off"
+
+[[function]]
+id = "broadcast"
+name = "Live broadcasting on / off"
+category = "Recording and broadcasting"
+keys = ["ctrl+alt+shift+e"]
+action = "toggle"
+group = "[Shoutcast]"
+control = "enabled"
+label = "live broadcast"
+
+# --- Information -----------------------------------------------------------------------------
+
+[[function]]
+id = "say_status"
+name = "Say the deck status"
+category = "Information"
+keys = ["ctrl+alt+space"]
+action = "say"
+what = "status"
+
+[[function]]
+id = "say_track"
+name = "Say the track title and artist"
+category = "Information"
+keys = ["ctrl+alt+i"]
+action = "say"
+what = "track"
+
+[[function]]
+id = "say_time"
+name = "Say the elapsed and remaining time"
+category = "Information"
+keys = ["ctrl+alt+t"]
+action = "say"
+what = "time"
+
+[[function]]
+id = "say_tempo"
+name = "Say the tempo and key"
+category = "Information"
+keys = ["ctrl+alt+b"]
+action = "say"
+what = "tempo"
+
+[[function]]
+id = "say_crossfader"
+name = "Say the crossfader position"
+category = "Information"
+keys = ["ctrl+alt+shift+space"]
+action = "say_control"
+group = "[Master]"
+control = "crossfader"
+label = "crossfader"
+format = "balance"
+
+[[function]]
+id = "say_volume"
+name = "Say the volume"
+category = "Information"
+action = "say_control"
+control = "volume"
+label = "volume"
+format = "percent"
+
+[[function]]
+id = "say_gain"
+name = "Say the gain"
+category = "Information"
+action = "say_control"
+control = "pregain"
+label = "gain"
+format = "offset"
+
+[[function]]
+id = "say_{n}"
+name = "Say the {n} EQ"
+category = "Information"
+values = ["low", "mid", "high"]
+action = "say_control"
+group = "[EqualizerRack1_[Channel{deck}]_Effect1]"
+control = "parameter{i}"
+label = "{n}"
+format = "offset"
+
+[[function]]
+id = "say_filter"
+name = "Say the filter"
+category = "Information"
+action = "say_control"
+group = "[QuickEffectRack1_[Channel{deck}]]"
+control = "super1"
+label = "filter"
+format = "offset"
+
+[[function]]
+id = "say_loop_size"
+name = "Say the loop size"
+category = "Information"
+action = "say_control"
+control = "beatloop_size"
+label = "loop size"
+format = "number"
+
+[[function]]
+id = "say_beatjump_size"
+name = "Say the beat jump size"
+category = "Information"
+action = "say_control"
+control = "beatjump_size"
+label = "beat jump"
+format = "number"
+
+[[function]]
+id = "say_headmix"
+name = "Say the headphone mix"
+category = "Information"
+action = "say_control"
+group = "[Master]"
+control = "headMix"
+label = "headphone mix"
+format = "cue_main"
+
+[[function]]
+id = "say_main_volume"
+name = "Say the main output volume"
+category = "Information"
+action = "say_control"
+group = "[Master]"
+control = "gain"
+label = "main volume"
+format = "percent"
+
+# --- Mixxx Access ------------------------------------------------------------------------------
+
+[[function]]
+id = "stop_speech"
+name = "Stop speech"
+category = "Mixxx Access"
+keys = ["ctrl+alt+q"]
+action = "stop_speech"
+
+[[function]]
+id = "announcements"
+name = "Announcements on / off"
+category = "Mixxx Access"
+keys = ["ctrl+alt+a"]
+action = "toggle_announce"
+
+[[function]]
+id = "key_help"
+name = "Key help on / off"
+category = "Mixxx Access"
+keys = ["ctrl+alt+f12"]
+action = "key_help"
+
+[[function]]
+id = "key_editor"
+name = "Open the key editor"
+category = "Mixxx Access"
+keys = ["ctrl+alt+shift+f12"]
+action = "key_editor"
+
+[[function]]
+id = "dump_widgets"
+name = "Write the Mixxx widget list to the plugin log (for developers)"
+category = "Mixxx Access"
+action = "dump_widgets"

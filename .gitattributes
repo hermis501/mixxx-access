@@ -1,0 +1,7 @@
+# Sources use LF on every system (a config test compares text exactly).
+* text=auto eol=lf
+
+*.dll binary
+*.exe binary
+*.zip binary
+*.pdf binary

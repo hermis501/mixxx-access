@@ -1,0 +1,10 @@
+# Build output
+/plugin/build/
+/app/target/
+/dist/
+
+# Private files that are not part of the project
+/zenek/
+/keyboard shortcuts for Mixxx.zip
+/claude_*.bat
+*.log

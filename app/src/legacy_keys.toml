@@ -1,0 +1,685 @@
+# Default keys of Mixxx Access before 1.0, when config.toml held a copy of
+# every default key. Entries of a config.toml that equal one of these are
+# dropped when the file is migrated: they were defaults, not user choices.
+
+[[keys]]
+key = "ctrl+alt+1"
+action = "select_deck"
+deck = 1
+
+[[keys]]
+key = "ctrl+alt+2"
+action = "select_deck"
+deck = 2
+
+[[keys]]
+key = "ctrl+alt+3"
+action = "select_deck"
+deck = 3
+
+[[keys]]
+key = "ctrl+alt+4"
+action = "select_deck"
+deck = 4
+
+# --- Transport -------------------------------------------------------------
+
+[[keys]]
+key = "ctrl+alt+p"
+action = "toggle"
+control = "play"
+
+[[keys]]
+key = "ctrl+alt+c"
+action = "press"
+control = "cue_default"
+
+[[keys]]
+key = "ctrl+alt+s"
+action = "toggle"
+control = "sync_enabled"
+
+[[keys]]
+key = "ctrl+alt+k"
+action = "toggle"
+control = "keylock"
+
+[[keys]]
+key = "ctrl+alt+h"
+action = "toggle"
+control = "pfl"
+
+[[keys]]
+key = "ctrl+alt+o"
+action = "press"
+control = "LoadSelectedTrack"
+
+[[keys]]
+key = "ctrl+alt+e"
+action = "press"
+control = "eject"
+
+[[keys]]
+key = "ctrl+alt+comma"
+action = "press"
+control = "beatjump_backward"
+
+[[keys]]
+key = "ctrl+alt+period"
+action = "press"
+control = "beatjump_forward"
+
+# --- Loops -----------------------------------------------------------------
+
+[[keys]]
+key = "ctrl+alt+l"
+action = "press"
+control = "beatloop_activate"
+
+[[keys]]
+key = "ctrl+alt+shift+l"
+action = "press"
+control = "reloop_toggle"
+
+[[keys]]
+key = "ctrl+alt+shift+period"
+action = "press"
+control = "loop_double"
+report = "beatloop_size"
+report_label = "loop"
+report_format = "number"
+
+[[keys]]
+key = "ctrl+alt+shift+comma"
+action = "press"
+control = "loop_halve"
+report = "beatloop_size"
+report_label = "loop"
+report_format = "number"
+
+# --- Hotcues ---------------------------------------------------------------
+
+[[keys]]
+key = "ctrl+alt+f1"
+action = "press"
+control = "hotcue_1_activate"
+
+[[keys]]
+key = "ctrl+alt+f2"
+action = "press"
+control = "hotcue_2_activate"
+
+[[keys]]
+key = "ctrl+alt+f3"
+action = "press"
+control = "hotcue_3_activate"
+
+[[keys]]
+key = "ctrl+alt+f4"
+action = "press"
+control = "hotcue_4_activate"
+
+[[keys]]
+key = "ctrl+alt+shift+f1"
+action = "press"
+control = "hotcue_1_clear"
+
+[[keys]]
+key = "ctrl+alt+shift+f2"
+action = "press"
+control = "hotcue_2_clear"
+
+[[keys]]
+key = "ctrl+alt+shift+f3"
+action = "press"
+control = "hotcue_3_clear"
+
+[[keys]]
+key = "ctrl+alt+shift+f4"
+action = "press"
+control = "hotcue_4_clear"
+
+# --- Mixer -----------------------------------------------------------------
+
+[[keys]]
+key = "ctrl+alt+pageup"
+action = "adjust"
+control = "volume"
+step = 0.05
+label = "volume"
+
+[[keys]]
+key = "ctrl+alt+pagedown"
+action = "adjust"
+control = "volume"
+step = -0.05
+label = "volume"
+
+[[keys]]
+key = "ctrl+alt+shift+pageup"
+action = "adjust"
+control = "pregain"
+step = 0.05
+label = "gain"
+format = "offset"
+
+[[keys]]
+key = "ctrl+alt+shift+pagedown"
+action = "adjust"
+control = "pregain"
+step = -0.05
+label = "gain"
+format = "offset"
+
+[[keys]]
+key = "ctrl+alt+r"
+action = "press"
+control = "rate_perm_up_small"
+report = "visual_bpm"
+report_label = "tempo"
+report_format = "bpm"
+
+[[keys]]
+key = "ctrl+alt+shift+r"
+action = "press"
+control = "rate_perm_down_small"
+report = "visual_bpm"
+report_label = "tempo"
+report_format = "bpm"
+
+[[keys]]
+key = "ctrl+alt+m"
+action = "adjust"
+group = "[Master]"
+control = "crossfader"
+step = 0.05
+label = "crossfader"
+format = "balance"
+
+[[keys]]
+key = "ctrl+alt+shift+m"
+action = "adjust"
+group = "[Master]"
+control = "crossfader"
+step = -0.05
+label = "crossfader"
+format = "balance"
+
+[[keys]]
+key = "ctrl+alt+f"
+action = "adjust"
+group = "[QuickEffectRack1_[Channel{deck}]]"
+control = "super1"
+step = 0.05
+label = "filter"
+format = "offset"
+
+[[keys]]
+key = "ctrl+alt+shift+f"
+action = "adjust"
+group = "[QuickEffectRack1_[Channel{deck}]]"
+control = "super1"
+step = -0.05
+label = "filter"
+format = "offset"
+
+[[keys]]
+key = "ctrl+alt+z"
+action = "adjust"
+group = "[EqualizerRack1_[Channel{deck}]_Effect1]"
+control = "parameter1"
+step = 0.05
+label = "low"
+format = "offset"
+
+[[keys]]
+key = "ctrl+alt+shift+z"
+action = "adjust"
+group = "[EqualizerRack1_[Channel{deck}]_Effect1]"
+control = "parameter1"
+step = -0.05
+label = "low"
+format = "offset"
+
+[[keys]]
+key = "ctrl+alt+x"
+action = "adjust"
+group = "[EqualizerRack1_[Channel{deck}]_Effect1]"
+control = "parameter2"
+step = 0.05
+label = "mid"
+format = "offset"
+
+[[keys]]
+key = "ctrl+alt+shift+x"
+action = "adjust"
+group = "[EqualizerRack1_[Channel{deck}]_Effect1]"
+control = "parameter2"
+step = -0.05
+label = "mid"
+format = "offset"
+
+[[keys]]
+key = "ctrl+alt+v"
+action = "adjust"
+group = "[EqualizerRack1_[Channel{deck}]_Effect1]"
+control = "parameter3"
+step = 0.05
+label = "high"
+format = "offset"
+
+[[keys]]
+key = "ctrl+alt+shift+v"
+action = "adjust"
+group = "[EqualizerRack1_[Channel{deck}]_Effect1]"
+control = "parameter3"
+step = -0.05
+label = "high"
+format = "offset"
+
+# --- Beat grid ---------------------------------------------------------------
+# Turn on grid clicks, play the track and listen: the clicks are the grid.
+# Clicks early or late everywhere: move the grid. Clicks drifting away over
+# time: change the grid tempo. Then lock the grid.
+
+[[keys]]
+key = "ctrl+alt+g"
+action = "beatgrid_clicks"
+
+[[keys]]
+key = "ctrl+alt+w"
+action = "beatgrid_move"
+step = 1
+
+[[keys]]
+key = "ctrl+alt+shift+w"
+action = "beatgrid_move"
+step = -1
+
+[[keys]]
+key = "ctrl+alt+j"
+action = "press"
+control = "beats_adjust_faster"
+repeat = true
+report = "file_bpm"
+report_label = "grid tempo"
+report_format = "bpm_precise"
+
+[[keys]]
+key = "ctrl+alt+shift+j"
+action = "press"
+control = "beats_adjust_slower"
+repeat = true
+report = "file_bpm"
+report_label = "grid tempo"
+report_format = "bpm_precise"
+
+[[keys]]
+key = "ctrl+alt+shift+g"
+action = "press"
+control = "beats_translate_curpos"
+confirm = "beat set here"
+
+[[keys]]
+key = "ctrl+alt+9"
+action = "press"
+control = "beats_set_halve"
+report = "file_bpm"
+report_label = "halved,"
+report_format = "bpm_precise"
+
+[[keys]]
+key = "ctrl+alt+0"
+action = "press"
+control = "beats_set_double"
+report = "file_bpm"
+report_label = "doubled,"
+report_format = "bpm_precise"
+
+[[keys]]
+key = "ctrl+alt+shift+b"
+action = "beatgrid_tap"
+
+[[keys]]
+key = "ctrl+alt+shift+t"
+action = "say"
+what = "grid_offset"
+
+[[keys]]
+key = "ctrl+alt+u"
+action = "press"
+control = "beats_undo_adjustment"
+report = "file_bpm"
+report_label = "grid change undone, grid tempo"
+report_format = "bpm_precise"
+
+[[keys]]
+key = "ctrl+alt+shift+k"
+action = "toggle"
+control = "bpmlock"
+
+# --- Library -------------------------------------------------------------------
+# Select tracks with Mixxx's own library keys (arrows in the track list).
+
+[[keys]]
+key = "ctrl+alt+shift+1"
+action = "press"
+group = "[Channel1]"
+control = "LoadSelectedTrack"
+label = "load the selected track to deck 1"
+
+[[keys]]
+key = "ctrl+alt+shift+2"
+action = "press"
+group = "[Channel2]"
+control = "LoadSelectedTrack"
+label = "load the selected track to deck 2"
+
+[[keys]]
+key = "ctrl+alt+shift+3"
+action = "press"
+group = "[Channel3]"
+control = "LoadSelectedTrack"
+label = "load the selected track to deck 3"
+
+[[keys]]
+key = "ctrl+alt+shift+4"
+action = "press"
+group = "[Channel4]"
+control = "LoadSelectedTrack"
+label = "load the selected track to deck 4"
+
+[[keys]]
+key = "ctrl+alt+shift+i"
+action = "say"
+what = "selected_track"
+
+[[keys]]
+key = "ctrl+alt+shift+o"
+action = "preview"
+
+[[keys]]
+key = "ctrl+alt+f11"
+action = "set"
+group = "[Library]"
+control = "focused_widget"
+value = 1
+label = "go to the library search"
+
+[[keys]]
+key = "ctrl+alt+shift+f11"
+action = "set"
+group = "[Library]"
+control = "focused_widget"
+value = 3
+label = "go to the library track list"
+
+# --- Auto DJ -------------------------------------------------------------------
+
+[[keys]]
+key = "ctrl+alt+shift+a"
+action = "toggle"
+group = "[AutoDJ]"
+control = "enabled"
+label = "Auto DJ"
+
+[[keys]]
+key = "ctrl+alt+f10"
+action = "press"
+group = "[AutoDJ]"
+control = "fade_now"
+confirm = "fading"
+
+[[keys]]
+key = "ctrl+alt+shift+f10"
+action = "press"
+group = "[AutoDJ]"
+control = "skip_next"
+confirm = "next track skipped"
+
+[[keys]]
+key = "ctrl+alt+shift+q"
+action = "press"
+group = "[Library]"
+control = "AutoDjAddBottom"
+confirm = "added to the Auto DJ queue"
+
+# --- Hotcues 5 to 8 and markers ------------------------------------------------
+
+[[keys]]
+key = "ctrl+alt+f5"
+action = "press"
+control = "hotcue_5_activate"
+
+[[keys]]
+key = "ctrl+alt+f6"
+action = "press"
+control = "hotcue_6_activate"
+
+[[keys]]
+key = "ctrl+alt+f7"
+action = "press"
+control = "hotcue_7_activate"
+
+[[keys]]
+key = "ctrl+alt+f8"
+action = "press"
+control = "hotcue_8_activate"
+
+[[keys]]
+key = "ctrl+alt+shift+f5"
+action = "press"
+control = "hotcue_5_clear"
+
+[[keys]]
+key = "ctrl+alt+shift+f6"
+action = "press"
+control = "hotcue_6_clear"
+
+[[keys]]
+key = "ctrl+alt+shift+f7"
+action = "press"
+control = "hotcue_7_clear"
+
+[[keys]]
+key = "ctrl+alt+shift+f8"
+action = "press"
+control = "hotcue_8_clear"
+
+[[keys]]
+key = "ctrl+alt+f9"
+action = "say"
+what = "hotcues"
+
+[[keys]]
+key = "ctrl+alt+5"
+action = "marker"
+control = "loop_in"
+report = "loop_start_position"
+label = "loop in"
+
+[[keys]]
+key = "ctrl+alt+6"
+action = "marker"
+control = "loop_out"
+report = "loop_end_position"
+label = "loop out"
+
+[[keys]]
+key = "ctrl+alt+7"
+action = "marker"
+control = "intro_start_activate"
+report = "intro_start_position"
+label = "intro start"
+
+[[keys]]
+key = "ctrl+alt+8"
+action = "marker"
+control = "outro_end_activate"
+report = "outro_end_position"
+label = "outro end"
+
+# --- Key and tempo -------------------------------------------------------------
+
+[[keys]]
+key = "ctrl+alt+plus"
+action = "press"
+control = "pitch_up"
+report = "visual_key"
+report_label = "key"
+report_format = "key"
+
+[[keys]]
+key = "ctrl+alt+minus"
+action = "press"
+control = "pitch_down"
+report = "visual_key"
+report_label = "key"
+report_format = "key"
+
+[[keys]]
+key = "ctrl+alt+shift+minus"
+action = "press"
+control = "reset_key"
+report = "visual_key"
+report_label = "key reset,"
+report_format = "key"
+
+[[keys]]
+key = "ctrl+alt+shift+plus"
+action = "press"
+control = "sync_key"
+report = "visual_key"
+report_label = "key matched,"
+report_format = "key"
+
+[[keys]]
+key = "ctrl+alt+shift+0"
+action = "press"
+control = "rate_set_zero"
+report = "visual_bpm"
+report_label = "tempo reset,"
+report_format = "bpm"
+
+# --- Samplers ------------------------------------------------------------------
+
+[[keys]]
+key = "ctrl+alt+shift+5"
+action = "press"
+group = "[Sampler1]"
+control = "cue_gotoandplay"
+
+[[keys]]
+key = "ctrl+alt+shift+6"
+action = "press"
+group = "[Sampler2]"
+control = "cue_gotoandplay"
+
+[[keys]]
+key = "ctrl+alt+shift+7"
+action = "press"
+group = "[Sampler3]"
+control = "cue_gotoandplay"
+
+[[keys]]
+key = "ctrl+alt+shift+8"
+action = "press"
+group = "[Sampler4]"
+control = "cue_gotoandplay"
+
+[[keys]]
+key = "ctrl+alt+shift+9"
+action = "stop_samplers"
+
+# --- Recording, live broadcast, microphone -------------------------------------
+
+[[keys]]
+key = "ctrl+alt+shift+c"
+action = "press"
+group = "[Recording]"
+control = "toggle_recording"
+label = "recording on or off"
+
+[[keys]]
+key = "ctrl+alt+shift+e"
+action = "toggle"
+group = "[Shoutcast]"
+control = "enabled"
+label = "live broadcast"
+
+[[keys]]
+key = "ctrl+alt+shift+s"
+action = "toggle"
+group = "[Microphone]"
+control = "talkover"
+label = "microphone"
+
+# --- Effects -------------------------------------------------------------------
+# Choose effects in Mixxx's window: Ctrl+Tab to the effects area, then Tab.
+
+[[keys]]
+key = "ctrl+alt+enter"
+action = "toggle"
+group = "[EffectRack1_EffectUnit1]"
+control = "group_[Channel{deck}]_enable"
+label = "effect unit 1"
+
+[[keys]]
+key = "ctrl+alt+shift+enter"
+action = "toggle"
+group = "[EffectRack1_EffectUnit2]"
+control = "group_[Channel{deck}]_enable"
+label = "effect unit 2"
+
+[[keys]]
+key = "ctrl+alt+shift+f9"
+action = "say"
+what = "effects"
+
+# --- Information -----------------------------------------------------------
+
+[[keys]]
+key = "ctrl+alt+space"
+action = "say"
+what = "status"
+
+[[keys]]
+key = "ctrl+alt+i"
+action = "say"
+what = "track"
+
+[[keys]]
+key = "ctrl+alt+t"
+action = "say"
+what = "time"
+
+[[keys]]
+key = "ctrl+alt+b"
+action = "say"
+what = "tempo"
+
+[[keys]]
+key = "ctrl+alt+shift+space"
+action = "say_control"
+group = "[Master]"
+control = "crossfader"
+label = "crossfader"
+format = "balance"
+
+# --- Mixxx Access -------------------------------------------------------------
+
+[[keys]]
+key = "ctrl+alt+q"
+action = "stop_speech"
+
+[[keys]]
+key = "ctrl+alt+a"
+action = "toggle_announce"
+
+[[keys]]
+key = "ctrl+alt+d"
+action = "dump_widgets"
+
+[[keys]]
+key = "ctrl+alt+f12"
+action = "key_help"

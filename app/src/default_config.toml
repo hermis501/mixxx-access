@@ -1,0 +1,73 @@
+# Mixxx Access settings.
+# This file is created on first start in %APPDATA%\MixxxAccess\config.toml.
+# Change keys with the key editor: Ctrl+Alt+Shift+F12 in Mixxx, or "Mixxx
+# Access settings" in the Start menu. If you edit this file yourself, restart
+# Mixxx Access afterwards.
+
+[general]
+# Where Mixxx is installed.
+mixxx_path = 'C:\Program Files\Mixxx\mixxx.exe'
+# Extra command line arguments for Mixxx.
+mixxx_args = []
+# Local TCP port used between Mixxx Access and its Mixxx plugin.
+port = 52764
+
+# ---------------------------------------------------------------------------
+# Shortcuts you changed. The key editor writes them here.
+#
+# Each line is a function id (shown in the key editor) and its keys:
+#     "nudge_slower" = ["ctrl+alt+shift+n"]
+# Functions not listed keep their built-in keys, so better defaults in new
+# versions of Mixxx Access reach you. An empty list [] removes a function's
+# keys. "id@deckN" gives a deck function keys that always act on deck N:
+#     "play@deck2" = ["ctrl+alt+shift+l"]
+#
+# Keys: modifiers ctrl, alt, shift, win, then one of a-z, 0-9, f1-f24, up,
+# down, left, right, space, enter, tab, home, end, pageup, pagedown, insert,
+# delete, escape, backspace, comma, period, minus, plus, semicolon, quote,
+# slash, backslash, backquote, openbracket, closebracket, pause, scrolllock,
+# printscreen. Punctuation is named after its US keyboard character.
+# ---------------------------------------------------------------------------
+[shortcuts]
+
+# --- Advanced: custom keys -----------------------------------------------------
+# A [[keys]] entry binds a key to any Mixxx control, also ones Mixxx Access
+# has no function for. It wins over the shortcuts above. Example:
+#
+#   [[keys]]
+#   key = "ctrl+alt+shift+f1"
+#   action = "toggle"
+#   control = "passthrough"
+#   label = "vinyl passthrough"
+#
+# action:  select_deck  deck = N             make deck N the current deck
+#          toggle       control              flip a 0/1 control
+#          press        control              momentary button (1 then 0)
+#          hold         control              button held down as long as the key
+#          set          control, value       set a control value
+#          adjust       control, step        move a knob/slider by step (0..1 scale)
+#          say          what                 status | track | time | tempo | grid_offset |
+#                                            selected_track | hotcues | effects
+#          say_control  control              speak a control value
+#          beatgrid_clicks                   hear the beat grid as clicks (on/off)
+#          beatgrid_move  step               move the grid by step x 5 ms (+ later, - earlier)
+#          beatgrid_tap                      tap tempo; the result is spoken
+#          marker       control, report      press a marker control, say its position (report)
+#          clear_marker                      clear the marker last set or jumped to
+#          change_effect group, control      next_effect / prev_effect of an effect slot,
+#                                            then say the effect's name
+#          preview                           preview the selected library track / stop
+#          stop_samplers                     stop all samplers
+#          stop_speech / toggle_announce / dump_widgets / key_help / key_editor
+#          none                              switch the key off
+# group:   Mixxx control group. Default "[Channel{deck}]"; {deck} is replaced
+#          by the current deck number. Use e.g. "[Master]" for mixer controls.
+# label:   spoken name for toggle/adjust/say_control results.
+# format:  percent | offset | balance | cue_main | onoff | time | bpm | bpm_precise |
+#          key | number
+# report / report_format / report_label: after a press or hold, speak this control.
+# confirm: after a press or set, speak this text.
+# repeat:  true/false, repeat while the key is held (default: only adjusting keys).
+#
+# Control names: https://manual.mixxx.org/2.5/en/chapters/appendix/mixxx_controls
+# -------------------------------------------------------------------------------
