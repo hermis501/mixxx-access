@@ -2,6 +2,37 @@ Mixxx Access - what's new
 =========================
 
 
+Version 1.2
+-----------
+
+Less talking
+
+- Messages about the selected deck no longer start with "Deck 1":
+  "Playing", "Loop 4 beats", "Hotcue 2 set". Other decks are still named:
+  "Deck 2 playing".
+- Clipping is said once, and again only after 30 seconds without
+  clipping, instead of every 5 seconds.
+- Loop rolls are silent: no more "loop 4 beats, loop off" around every
+  roll.
+- No time warnings for a deck whose volume fader is down (a track you
+  only listen to in the headphones).
+
+Time warnings
+
+- "Track ending" is now "30 seconds left", with the real remaining time
+  (Mixxx's end-of-track warning time, set in its preferences).
+- Each warning is said once per track: a loop near the end, or across
+  the one-minute mark, no longer repeats it. Jumping back a long way or
+  loading another track starts over.
+
+Other changes
+
+- Changing an effect names the slot too: "Effect unit 1 slot 2: Echo".
+- Loop and beat jump sizes are always spoken with "beats": "loop 2 beats".
+- Hotkeys came back only after maximizing Mixxx, sometimes, after Alt+Tab.
+  Mixxx Access now also checks twice a second which window is in front.
+
+
 Version 1.1
 -----------
 

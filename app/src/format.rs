@@ -22,6 +22,8 @@ pub enum Format {
     /// Mixxx ChromaticKey number.
     Key,
     Number,
+    /// A number of beats: "4 beats", "1 beat", "0.5 beats".
+    Beats,
 }
 
 impl Format {
@@ -37,6 +39,7 @@ impl Format {
             "bpm_precise" => Format::BpmPrecise,
             "key" => Format::Key,
             "number" => Format::Number,
+            "beats" => Format::Beats,
             _ => return None,
         })
     }
@@ -82,6 +85,7 @@ impl Format {
             Format::BpmPrecise => format!("{v:.2} BPM"),
             Format::Key => key(v),
             Format::Number => number(v),
+            Format::Beats => beats(v),
         }
     }
 }
@@ -103,6 +107,12 @@ pub fn number(v: f64) -> String {
     } else {
         format!("{rounded}")
     }
+}
+
+/// "4 beats", "1 beat".
+pub fn beats(v: f64) -> String {
+    let n = number(v);
+    if n == "1" { "1 beat".to_string() } else { format!("{n} beats") }
 }
 
 /// Mixxx `mixxx::track::io::key::ChromaticKey`: 1-12 major from C,
@@ -133,6 +143,13 @@ pub fn key(v: f64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn beats() {
+        assert_eq!(Format::Beats.speak(4.0), "4 beats");
+        assert_eq!(Format::Beats.speak(1.0), "1 beat");
+        assert_eq!(Format::Beats.speak(0.5), "0.5 beats");
+    }
 
     #[test]
     fn formats() {

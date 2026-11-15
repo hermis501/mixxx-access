@@ -247,11 +247,18 @@ without one, Mixxx Access tells you so.
 Warnings
 --------
 
-Mixxx Access speaks these on its own:
+Mixxx Access speaks these on its own. Messages about the selected deck
+leave out its number ("Playing", "Loop 4 beats"); other decks are named
+("Deck 2 playing").
 
-- "Deck 1, one minute left" when a playing track reaches its last minute.
-- "Deck 1 clipping" or "Main output clipping" when the level is too high
-  (at most every 5 seconds). Turn down the gain of that deck.
+- "One minute left" when a playing track reaches its last minute, and
+  "30 seconds left" when Mixxx's end-of-track warning starts (its time is
+  set in Mixxx's preferences, Waveforms). Each is said once per track,
+  even when a loop runs near the end, and only for decks whose volume
+  fader is up.
+- "Clipping" (the selected deck), "Deck 2 clipping" or "Main output
+  clipping" when the level is too high. Said once, and again only after
+  30 seconds without clipping. Turn down the gain of that deck.
 - Auto DJ, recording, live broadcasting (connected, lost) and microphone
   on or off, and samplers starting and stopping.
 

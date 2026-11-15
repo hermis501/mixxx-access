@@ -10,9 +10,9 @@ use windows::Win32::System::Threading::GetCurrentThreadId;
 use windows::Win32::UI::Accessibility::{HWINEVENTHOOK, SetWinEventHook, UnhookWinEvent};
 use windows::Win32::UI::Input::KeyboardAndMouse::{MOD_NOREPEAT, RegisterHotKey, UnregisterHotKey};
 use windows::Win32::UI::WindowsAndMessaging::{
-    DispatchMessageW, EVENT_SYSTEM_FOREGROUND, GetForegroundWindow, GetMessageW,
+    DispatchMessageW, EVENT_SYSTEM_FOREGROUND, GetClassNameW, GetForegroundWindow, GetMessageW, KillTimer, SetTimer,
     GetWindowThreadProcessId, MSG, PostThreadMessageW, TranslateMessage, WINEVENT_OUTOFCONTEXT,
-    WM_APP, WM_HOTKEY,
+    WM_APP, WM_HOTKEY, WM_TIMER,
 };
 
 use crate::actions::Bound;
@@ -65,10 +65,18 @@ pub fn run(entries: Vec<Entry>, mixxx_pid: u32, pressed: Sender<Pressed>) {
             WINEVENT_OUTOFCONTEXT,
         )
     };
-    update_registration(unsafe { GetForegroundWindow() });
+    update_registration(unsafe { GetForegroundWindow() }, "start");
+    // Safety net: the foreground event alone has left the keys off after
+    // Alt+Tab on a user's PC (switches pass through Explorer's
+    // "ForegroundStaging" window first), so also look twice a second.
+    let timer = unsafe { SetTimer(None, 0, FOREGROUND_CHECK_MS, None) };
 
     let mut msg = MSG::default();
     while unsafe { GetMessageW(&mut msg, None, 0, 0) }.as_bool() {
+        if msg.message == WM_TIMER && msg.hwnd.is_invalid() {
+            update_registration(unsafe { GetForegroundWindow() }, "periodic check");
+            continue;
+        }
         if msg.message == WM_HOTKEY {
             let entry = STATE.lock().unwrap().as_ref().and_then(|s| {
                 s.entries.get(msg.wParam.0).map(|e| (e.name.clone(), e.bound.clone()))
@@ -89,10 +97,14 @@ pub fn run(entries: Vec<Entry>, mixxx_pid: u32, pressed: Sender<Pressed>) {
     }
 
     unsafe {
+        let _ = KillTimer(None, timer);
         let _ = UnhookWinEvent(hook);
     }
     set_registered(false);
 }
+
+/// How often the safety net looks at the foreground window.
+const FOREGROUND_CHECK_MS: u32 = 500;
 
 /// Replaces the key map (after the key editor saved). Safe from any thread.
 pub fn replace(entries: Vec<Entry>) {
@@ -120,7 +132,7 @@ fn apply_pending() {
         state.failed.clear();
     }
     if was_registered {
-        update_registration(unsafe { GetForegroundWindow() });
+        update_registration(unsafe { GetForegroundWindow() }, "new key map");
     }
 }
 
@@ -146,22 +158,38 @@ unsafe extern "system" fn on_foreground(
     _thread: u32,
     _time: u32,
 ) {
-    update_registration(hwnd);
+    update_registration(hwnd, "foreground event");
 }
 
-fn update_registration(foreground: HWND) {
+/// Hotkeys on while `foreground` belongs to Mixxx, off otherwise. `reason`
+/// says what noticed the change, in the log.
+fn update_registration(foreground: HWND, reason: &str) {
     let mut pid = 0u32;
     unsafe {
         GetWindowThreadProcessId(foreground, Some(&mut pid));
     }
-    set_registered(pid != 0 && pid == MIXXX_PID.load(Ordering::Relaxed));
+    let want = pid != 0 && pid == MIXXX_PID.load(Ordering::Relaxed);
+    if set_registered(want) {
+        crate::applog::line(format!(
+            "hotkeys {} by {reason} (foreground: {} of process {pid})",
+            if want { "on" } else { "off" },
+            class_name(foreground)
+        ));
+    }
 }
 
-fn set_registered(want: bool) {
+fn class_name(hwnd: HWND) -> String {
+    let mut buffer = [0u16; 128];
+    let length = unsafe { GetClassNameW(hwnd, &mut buffer) };
+    String::from_utf16_lossy(&buffer[..length.max(0) as usize])
+}
+
+/// Registers or unregisters every hotkey; true when that changed anything.
+fn set_registered(want: bool) -> bool {
     let mut guard = STATE.lock().unwrap();
-    let Some(state) = guard.as_mut() else { return };
+    let Some(state) = guard.as_mut() else { return false };
     if state.registered == want {
-        return;
+        return false;
     }
     for (index, entry) in state.entries.iter().enumerate() {
         let id = index as i32;
@@ -182,4 +210,5 @@ fn set_registered(want: bool) {
         }
     }
     state.registered = want;
+    true
 }

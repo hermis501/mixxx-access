@@ -484,8 +484,14 @@ impl Context {
                 let name = label.clone().unwrap_or_else(|| friendly(key));
                 // Mixxx refuses play on an empty deck; say why, once.
                 if wanted_on && key == "play" && client.get(&group, "track_loaded")? == 0.0 {
-                    let player = group.trim_matches(['[', ']']).replace("Channel", "Deck ").replace("Sampler", "Sampler ");
-                    self.speech.say(format!("{player} has no track loaded"));
+                    let text = match group.strip_prefix("[Channel").and_then(|r| r.strip_suffix(']')).and_then(|n| n.parse::<u8>().ok()) {
+                        Some(n) if n == self.deck() => "No track loaded".to_string(),
+                        _ => {
+                            let player = group.trim_matches(['[', ']']).replace("Channel", "Deck ").replace("Sampler", "Sampler ");
+                            format!("{player} has no track loaded")
+                        }
+                    };
+                    self.speech.say(text);
                     return Ok(());
                 }
                 if wanted_on && let Some(reason) = cannot_switch_on(client, &group, key) {
@@ -621,6 +627,13 @@ impl Context {
         let (group, control) = target.resolve(deck);
         let vk = crate::keys::parse(key).map(|k| k.vk).ok();
         let started = Instant::now();
+        // A loop roll is a momentary effect: "loop 4 beats, loop off" around
+        // every roll would be noise.
+        let roll = control.starts_with("beatlooproll");
+        let quiet = |until| *self.quiet_control.lock().unwrap() = Some((group.clone(), "loop_enabled".to_string(), until));
+        if roll {
+            quiet(started + MAX_HOLD + Duration::from_secs(1));
+        }
         self.client.set(&group, &control, 1.0)?;
         thread::sleep(Duration::from_millis(30));
         while vk.is_some_and(key_down) && started.elapsed() < MAX_HOLD {
@@ -634,6 +647,9 @@ impl Context {
             }
             thread::sleep(Duration::from_millis(200));
             released = self.client.set(&group, &control, 0.0);
+        }
+        if roll {
+            quiet(Instant::now() + ROLL_QUIET);
         }
         released?;
         if let Some(report) = report {
@@ -667,7 +683,7 @@ impl Context {
         let client = &self.client;
         let loaded = client.get(&group, "track_loaded")? != 0.0;
         if !loaded {
-            self.speech.say(format!("Deck {deck} empty"));
+            self.speech.say(crate::announcer::on_deck(self, deck, "empty"));
             return Ok(());
         }
         let text = match what {
@@ -679,13 +695,14 @@ impl Context {
                 let remaining = client.get(&group, "time_remaining")?;
                 let bpm = client.get(&group, "visual_bpm")?;
                 let key = client.get(&group, "visual_key")?;
-                format!(
-                    "Deck {deck} {}, {} remaining, {}, {}",
+                let status = format!(
+                    "{}, {} remaining, {}, {}",
                     if playing { "playing" } else { "paused" },
                     format::time(remaining),
                     format::bpm(bpm),
                     format::key(key)
-                )
+                );
+                crate::announcer::on_deck(self, deck, &status)
             }
             SayWhat::Track => self
                 .track_summary(deck)
@@ -757,6 +774,8 @@ fn unelide(text: &str, candidates: &[&str]) -> String {
 
 /// A held button is released after this long even if the key seems still down.
 const MAX_HOLD: Duration = Duration::from_secs(30);
+/// After a loop roll is released, its "loop off" still arrives.
+const ROLL_QUIET: Duration = Duration::from_millis(500);
 
 fn key_down(vk: u32) -> bool {
     use windows::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState;

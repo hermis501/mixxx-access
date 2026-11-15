@@ -179,7 +179,9 @@ pub fn say_hotcues(ctx: &Context, deck: u8) -> bridge::Result<()> {
         }
     }
     ctx.speech.say(if set.is_empty() {
-        format!("Deck {deck}, no hotcues")
+        crate::announcer::on_deck(ctx, deck, "no hotcues")
+    } else if deck == ctx.deck() {
+        crate::announcer::capitalize(&set.join(", "))
     } else {
         format!("Deck {deck}: {}", set.join(", "))
     });
@@ -230,17 +232,21 @@ pub fn say_effects(ctx: &Context) -> bridge::Result<()> {
 pub fn change_effect(ctx: &Context, slot_group: &str, control: &str) -> bridge::Result<()> {
     press(ctx, slot_group, control)?;
     thread::sleep(SETTLE);
-    let unit = slot_group
+    // "[EffectRack1_EffectUnit2_Effect3]" -> unit 2, slot 3
+    let mut numbers = slot_group
         .strip_prefix("[EffectRack1_EffectUnit")
-        .and_then(|rest| rest.split('_').next())
-        .unwrap_or("?");
+        .unwrap_or("")
+        .trim_end_matches(']')
+        .split("_Effect");
+    let unit = numbers.next().filter(|n| !n.is_empty()).unwrap_or("?");
+    let slot = numbers.next().map(|n| format!(" slot {n}")).unwrap_or_default();
     let name = if ctx.client.get(slot_group, "loaded")? == 0.0 {
         "no effect".to_string()
     } else {
         let index = ctx.client.get(slot_group, "loaded_effect")?.round() as i64;
         ctx.client.effect_name(index)?
     };
-    ctx.speech.say(format!("Effect unit {unit}: {name}"));
+    ctx.speech.say(format!("Effect unit {unit}{slot}: {name}"));
     Ok(())
 }
 

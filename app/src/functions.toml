@@ -327,7 +327,7 @@ action = "press"
 control = "beatjump_size_double"
 report = "beatjump_size"
 report_label = "beat jump"
-report_format = "number"
+report_format = "beats"
 
 [[function]]
 id = "beatjump_size_halve"
@@ -338,7 +338,7 @@ action = "press"
 control = "beatjump_size_halve"
 report = "beatjump_size"
 report_label = "beat jump"
-report_format = "number"
+report_format = "beats"
 
 [[function]]
 id = "beatjump_{n}_back"
@@ -386,7 +386,7 @@ action = "press"
 control = "loop_double"
 report = "beatloop_size"
 report_label = "loop"
-report_format = "number"
+report_format = "beats"
 
 [[function]]
 id = "loop_halve"
@@ -397,7 +397,7 @@ action = "press"
 control = "loop_halve"
 report = "beatloop_size"
 report_label = "loop"
-report_format = "number"
+report_format = "beats"
 
 [[function]]
 id = "loop_in"

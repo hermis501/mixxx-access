@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 # Keep in sync with app/Cargo.toml (tools/build-release.ps1 checks it).
-project(mixxxaccess VERSION 1.1.0 LANGUAGES CXX)
+project(mixxxaccess VERSION 1.2.0 LANGUAGES CXX)
 
 # Must match the Qt major/minor shipped with the targeted Mixxx release
 # (Mixxx 2.5.x ships Qt 6.5.3). Our minor must be <= Mixxx's minor.
