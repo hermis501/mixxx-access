@@ -1,0 +1,783 @@
+# Every text Mixxx Access speaks, with its default wording. Users change
+# texts or switch them off in the Announcements window of the key editor,
+# which writes only the changes to config.toml's [announcements].
+#
+# Fields:
+#   id        what config.toml and the code call the message
+#   category  group in the Announcements window
+#   name      what the message is about, shown in the Announcements window
+#   text      the default text. {name} is replaced by a value: {deck} a deck
+#             number, {time} a time like 1:23, and so on.
+#   one       optional text used when {n} is 1 ("1 second left")
+#
+# Messages about a deck are written for the selected deck ("Playing"). For
+# another deck, "deck_other" wraps them: "Deck 2 playing".
+
+# --- Starting ----------------------------------------------------------------
+
+[[message]]
+id = "app_welcome"
+category = "Starting"
+name = "First start, settings file created"
+text = "Welcome to Mixxx Access. Your settings file was created."
+
+[[message]]
+id = "app_starting"
+category = "Starting"
+name = "Mixxx is starting"
+text = "Starting Mixxx"
+
+[[message]]
+id = "app_ready"
+category = "Starting"
+name = "Mixxx Access is ready"
+text = "Mixxx Access ready. Deck 1 selected. Control Alt F12 turns key help on or off."
+
+[[message]]
+id = "app_hotkeys_taken"
+category = "Starting"
+name = "Keys another program uses"
+text = "{count} hotkeys are used by another program: {functions}"
+
+[[message]]
+id = "app_mixxx_running"
+category = "Starting"
+name = "Mixxx was started without Mixxx Access"
+text = "Mixxx is running. Please close it first."
+
+[[message]]
+id = "app_mixxx_unsupported"
+category = "Starting"
+name = "Mixxx version not supported"
+text = "{mixxx} is not supported by this version of Mixxx Access. It uses {qt}, Mixxx Access needs Qt {needed} or newer within Qt {major}. Please check for a Mixxx Access update."
+
+[[message]]
+id = "app_plugin_not_loaded"
+category = "Starting"
+name = "Mixxx did not load the plugin"
+text = "{mixxx} did not load the Mixxx Access plugin, so this Mixxx version is probably not supported. Mixxx keeps running, without Mixxx Access. Please check for a Mixxx Access update."
+
+[[message]]
+id = "app_error"
+category = "Starting"
+name = "Mixxx Access stops because of an error"
+text = "Mixxx Access error. {message}"
+
+# --- Decks -------------------------------------------------------------------
+
+[[message]]
+id = "deck_other"
+category = "Decks"
+name = "Another deck than the selected one: how its number is added"
+text = "Deck {deck} {message}"
+
+[[message]]
+id = "deck_playing"
+category = "Decks"
+name = "Deck starts playing"
+text = "Playing"
+
+[[message]]
+id = "deck_paused"
+category = "Decks"
+name = "Deck pauses"
+text = "Paused"
+
+[[message]]
+id = "deck_no_track"
+category = "Decks"
+name = "Play pressed on an empty deck"
+text = "No track loaded"
+
+[[message]]
+id = "deck_loaded"
+category = "Decks"
+name = "Track loaded"
+text = "Loaded. {track}"
+
+[[message]]
+id = "deck_empty"
+category = "Decks"
+name = "Track ejected, or deck empty"
+text = "Empty"
+
+[[message]]
+id = "deck_sync_on"
+category = "Decks"
+name = "Sync switched on"
+text = "Sync on"
+
+[[message]]
+id = "deck_sync_off"
+category = "Decks"
+name = "Sync switched off"
+text = "Sync off"
+
+[[message]]
+id = "deck_headphones_on"
+category = "Decks"
+name = "Deck headphones (cue) switched on"
+text = "Headphones on"
+
+[[message]]
+id = "deck_headphones_off"
+category = "Decks"
+name = "Deck headphones (cue) switched off"
+text = "Headphones off"
+
+[[message]]
+id = "deck_keylock_on"
+category = "Decks"
+name = "Key lock switched on"
+text = "Key lock on"
+
+[[message]]
+id = "deck_keylock_off"
+category = "Decks"
+name = "Key lock switched off"
+text = "Key lock off"
+
+[[message]]
+id = "deck_loop_on"
+category = "Decks"
+name = "Loop switched on"
+text = "Loop {size}"
+
+[[message]]
+id = "deck_loop_off"
+category = "Decks"
+name = "Loop switched off"
+text = "Loop off"
+
+[[message]]
+id = "deck_hotcue_set"
+category = "Decks"
+name = "Hotcue set"
+text = "Hotcue {n} set"
+
+[[message]]
+id = "deck_hotcue_cleared"
+category = "Decks"
+name = "Hotcue cleared"
+text = "Hotcue {n} cleared"
+
+[[message]]
+id = "deck_hotcue_jump"
+category = "Decks"
+name = "Jumped to a hotcue"
+text = "Hotcue {n}, {time}"
+
+[[message]]
+id = "deck_clipping"
+category = "Decks"
+name = "Deck clipping (too loud)"
+text = "Clipping"
+
+# --- Time warnings -------------------------------------------------------------
+
+[[message]]
+id = "time_first_warning"
+category = "Time warnings"
+name = "First warning before the end of a track (time set in Settings)"
+text = "{time} left"
+
+[[message]]
+id = "time_end_warning"
+category = "Time warnings"
+name = "Mixxx's end-of-track warning (time set in Mixxx's preferences)"
+text = "{n} seconds left"
+one = "{n} second left"
+
+[[message]]
+id = "deck_other_warning"
+category = "Time warnings"
+name = "Time warning for another deck than the selected one"
+text = "Deck {deck}, {message}"
+
+# --- Mixxx ---------------------------------------------------------------------
+
+[[message]]
+id = "main_clipping"
+category = "Mixxx"
+name = "Main output clipping (too loud)"
+text = "Main output clipping"
+
+[[message]]
+id = "sampler_playing"
+category = "Mixxx"
+name = "Sampler starts playing"
+text = "Sampler {n} playing"
+
+[[message]]
+id = "sampler_stopped"
+category = "Mixxx"
+name = "Sampler stops"
+text = "Sampler {n} stopped"
+
+[[message]]
+id = "autodj_on"
+category = "Mixxx"
+name = "Auto DJ switched on"
+text = "Auto DJ on"
+
+[[message]]
+id = "autodj_off"
+category = "Mixxx"
+name = "Auto DJ switched off"
+text = "Auto DJ off"
+
+[[message]]
+id = "microphone_on"
+category = "Mixxx"
+name = "Microphone (talkover) switched on"
+text = "Microphone on"
+
+[[message]]
+id = "microphone_off"
+category = "Mixxx"
+name = "Microphone (talkover) switched off"
+text = "Microphone off"
+
+[[message]]
+id = "recording_started"
+category = "Mixxx"
+name = "Recording started"
+text = "Recording started"
+
+[[message]]
+id = "recording_stopped"
+category = "Mixxx"
+name = "Recording stopped"
+text = "Recording stopped"
+
+[[message]]
+id = "broadcast_on"
+category = "Mixxx"
+name = "Live broadcasting switched on"
+text = "Live broadcast on"
+
+[[message]]
+id = "broadcast_off"
+category = "Mixxx"
+name = "Live broadcasting switched off"
+text = "Live broadcast off"
+
+[[message]]
+id = "broadcast_connected"
+category = "Mixxx"
+name = "Live broadcast connected"
+text = "Live broadcast connected"
+
+[[message]]
+id = "broadcast_failed"
+category = "Mixxx"
+name = "Live broadcast could not connect"
+text = "Live broadcast failed to connect"
+
+# --- Keys ------------------------------------------------------------------------
+
+[[message]]
+id = "key_value"
+category = "Keys"
+name = "A key changed or asked for a value: {label} is its name (volume, tempo...), {value} the value"
+text = "{label} {value}"
+
+[[message]]
+id = "key_on"
+category = "Keys"
+name = "A key switched something on"
+text = "{name} on"
+
+[[message]]
+id = "key_off"
+category = "Keys"
+name = "A key switched something off"
+text = "{name} off"
+
+[[message]]
+id = "key_refused_on"
+category = "Keys"
+name = "Mixxx did not switch it on"
+text = "{name} could not be switched on"
+
+[[message]]
+id = "key_refused_off"
+category = "Keys"
+name = "Mixxx did not switch it off"
+text = "{name} could not be switched off"
+
+[[message]]
+id = "autodj_refused"
+category = "Keys"
+name = "Auto DJ did not start"
+text = "Auto DJ could not be switched on. Is the Auto DJ queue empty?"
+
+[[message]]
+id = "microphone_no_input"
+category = "Keys"
+name = "Microphone key without a microphone input"
+text = "{name} not switched on. No input is set up for it. Choose one in Mixxx preferences, Sound Hardware, Input."
+
+[[message]]
+id = "sampler_empty"
+category = "Keys"
+name = "Playing an empty sampler"
+text = "Sampler {n} is empty"
+
+[[message]]
+id = "library_no_selection"
+category = "Keys"
+name = "No track selected in the library"
+text = "No track selected in the library"
+
+[[message]]
+id = "key_help_key"
+category = "Keys"
+name = "Key help: what a key does"
+text = "{key}: {name}"
+
+[[message]]
+id = "key_error"
+category = "Keys"
+name = "A key could not do its work"
+text = "Error: {message}"
+
+# --- Information ---------------------------------------------------------------
+
+[[message]]
+id = "deck_selected"
+category = "Information"
+name = "Deck chosen"
+text = "Deck {deck}. {track}"
+
+[[message]]
+id = "deck_selected_empty"
+category = "Information"
+name = "Empty deck chosen"
+text = "Deck {deck}. empty"
+
+[[message]]
+id = "info_status_playing"
+category = "Information"
+name = "Deck status while playing"
+text = "Playing, {remaining} remaining, {bpm}, {key}"
+
+[[message]]
+id = "info_status_paused"
+category = "Information"
+name = "Deck status while paused"
+text = "Paused, {remaining} remaining, {bpm}, {key}"
+
+[[message]]
+id = "info_no_track_info"
+category = "Information"
+name = "Track title and artist not shown by the skin"
+text = "No track information visible in the current skin"
+
+[[message]]
+id = "info_remaining"
+category = "Information"
+name = "Remaining time"
+text = "{time} remaining"
+
+[[message]]
+id = "info_elapsed"
+category = "Information"
+name = "Elapsed time"
+text = "{time} elapsed"
+
+[[message]]
+id = "info_elapsed_total"
+category = "Information"
+name = "Elapsed and total time"
+text = "{elapsed} of {total}"
+
+[[message]]
+id = "info_tempo"
+category = "Information"
+name = "Tempo and key"
+text = "{bpm}, {key}"
+
+[[message]]
+id = "info_hotcue"
+category = "Information"
+name = "One hotcue in the hotcue list"
+text = "Hotcue {n} {time}"
+
+[[message]]
+id = "info_no_hotcues"
+category = "Information"
+name = "Hotcue list: none set"
+text = "No hotcues"
+
+# --- Library ---------------------------------------------------------------------
+
+[[message]]
+id = "library_title_artist"
+category = "Library"
+name = "Selected track: title and artist"
+text = "{title}, by {artist}"
+
+[[message]]
+id = "library_artist"
+category = "Library"
+name = "Selected track: artist only"
+text = "by {artist}"
+
+[[message]]
+id = "library_untitled"
+category = "Library"
+name = "Selected track: no title or artist"
+text = "Untitled track"
+
+[[message]]
+id = "library_key"
+category = "Library"
+name = "Selected track: key"
+text = "key {key}"
+
+[[message]]
+id = "library_position"
+category = "Library"
+name = "Selected track: position in the list"
+text = "Track {row} of {rows}"
+
+[[message]]
+id = "preview_playing"
+category = "Library"
+name = "Preview started"
+text = "Preview {title}"
+
+[[message]]
+id = "preview_stopped"
+category = "Library"
+name = "Preview stopped"
+text = "Preview stopped"
+
+# --- Markers ---------------------------------------------------------------------
+
+[[message]]
+id = "marker_set"
+category = "Markers"
+name = "Marker set"
+text = "{marker} set at {time}"
+
+[[message]]
+id = "marker_jumped"
+category = "Markers"
+name = "Jumped to a marker"
+text = "Jumped to {marker}, {time}"
+
+[[message]]
+id = "marker_position"
+category = "Markers"
+name = "Loop in or out set"
+text = "{marker} {time}"
+
+[[message]]
+id = "marker_not_set"
+category = "Markers"
+name = "Marker not set"
+text = "{marker} not set"
+
+[[message]]
+id = "marker_cleared"
+category = "Markers"
+name = "Marker cleared"
+text = "{marker} cleared"
+
+[[message]]
+id = "marker_none"
+category = "Markers"
+name = "Nothing to clear"
+text = "No marker to clear. Set or jump to a marker first."
+
+# --- Effects ---------------------------------------------------------------------
+
+[[message]]
+id = "effect_changed"
+category = "Effects"
+name = "Effect chosen"
+text = "Effect unit {unit} slot {slot}: {effect}"
+
+[[message]]
+id = "effect_none"
+category = "Effects"
+name = "Effect slot emptied"
+text = "no effect"
+
+[[message]]
+id = "effects_unit"
+category = "Effects"
+name = "Effect units list: a unit on no deck"
+text = "Effect unit {unit}: {effects}"
+
+[[message]]
+id = "effects_unit_deck"
+category = "Effects"
+name = "Effect units list: a unit on one deck"
+text = "Effect unit {unit}, on deck {decks}: {effects}"
+
+[[message]]
+id = "effects_unit_decks"
+category = "Effects"
+name = "Effect units list: a unit on several decks"
+text = "Effect unit {unit}, on decks {decks}: {effects}"
+
+[[message]]
+id = "effects_effect_on"
+category = "Effects"
+name = "Effect units list: an effect that is on"
+text = "{effect} on"
+
+[[message]]
+id = "effects_effect_off"
+category = "Effects"
+name = "Effect units list: an effect that is off"
+text = "{effect} off"
+
+[[message]]
+id = "effects_empty"
+category = "Effects"
+name = "Effect units list: an empty unit"
+text = "empty"
+
+[[message]]
+id = "samplers_stopped"
+category = "Effects"
+name = "All samplers stopped"
+text = "Samplers stopped"
+
+# --- Beatmatching ------------------------------------------------------------------
+
+[[message]]
+id = "beatmatch_against"
+category = "Beatmatching"
+name = "Comparison with the other deck"
+text = "Against deck {deck}: {tempo}. {beats}"
+
+[[message]]
+id = "beatmatch_against_double"
+category = "Beatmatching"
+name = "Comparison with a deck at double tempo"
+text = "Against deck {deck}, at double tempo: {tempo}. {beats}"
+
+[[message]]
+id = "beatmatch_against_half"
+category = "Beatmatching"
+name = "Comparison with a deck at half tempo"
+text = "Against deck {deck}, at half tempo: {tempo}. {beats}"
+
+[[message]]
+id = "beatmatch_same_tempo"
+category = "Beatmatching"
+name = "Tempo: the same"
+text = "same tempo"
+
+[[message]]
+id = "beatmatch_faster"
+category = "Beatmatching"
+name = "Tempo: faster"
+text = "{bpm} BPM faster, slow down"
+
+[[message]]
+id = "beatmatch_slower"
+category = "Beatmatching"
+name = "Tempo: slower"
+text = "{bpm} BPM slower, speed up"
+
+[[message]]
+id = "beatmatch_aligned"
+category = "Beatmatching"
+name = "Beats: aligned"
+text = "Beats aligned"
+
+[[message]]
+id = "beatmatch_ahead"
+category = "Beatmatching"
+name = "Beats: ahead"
+text = "Beats {ms} milliseconds ahead, nudge slower"
+
+[[message]]
+id = "beatmatch_behind"
+category = "Beatmatching"
+name = "Beats: behind"
+text = "Beats {ms} milliseconds behind, nudge faster"
+
+[[message]]
+id = "beatmatch_paused"
+category = "Beatmatching"
+name = "Beats: a deck is paused"
+text = "Deck {deck} paused"
+
+[[message]]
+id = "beatmatch_monitor_slow_down"
+category = "Beatmatching"
+name = "Monitor: slow down"
+text = "slow down {bpm}"
+
+[[message]]
+id = "beatmatch_monitor_speed_up"
+category = "Beatmatching"
+name = "Monitor: speed up"
+text = "speed up {bpm}"
+
+[[message]]
+id = "beatmatch_monitor_ahead"
+category = "Beatmatching"
+name = "Monitor: beats ahead"
+text = "ahead {ms}"
+
+[[message]]
+id = "beatmatch_monitor_behind"
+category = "Beatmatching"
+name = "Monitor: beats behind"
+text = "behind {ms}"
+
+[[message]]
+id = "beatmatch_monitor_in_sync"
+category = "Beatmatching"
+name = "Monitor: in sync"
+text = "in sync"
+
+[[message]]
+id = "beatmatch_monitor_on"
+category = "Beatmatching"
+name = "Monitor switched on"
+text = "Beatmatch monitor on, deck {deck}"
+
+[[message]]
+id = "beatmatch_monitor_off"
+category = "Beatmatching"
+name = "Monitor switched off"
+text = "Beatmatch monitor off"
+
+[[message]]
+id = "beatmatch_no_deck"
+category = "Beatmatching"
+name = "The deck does not exist"
+text = "Deck {deck} does not exist"
+
+[[message]]
+id = "beatmatch_no_track"
+category = "Beatmatching"
+name = "The deck has no track"
+text = "Deck {deck} has no track loaded"
+
+[[message]]
+id = "beatmatch_no_other"
+category = "Beatmatching"
+name = "No other deck to compare with"
+text = "No other deck has a track loaded"
+
+[[message]]
+id = "beatmatch_no_bpm"
+category = "Beatmatching"
+name = "A deck has no BPM"
+text = "Deck {deck} has no BPM"
+
+# --- Beat grid ---------------------------------------------------------------------
+
+[[message]]
+id = "grid_clicks_on"
+category = "Beat grid"
+name = "Grid clicks switched on"
+text = "Grid clicks on for deck {deck}. Play the track: the clicks are the beat grid."
+
+[[message]]
+id = "grid_clicks_off"
+category = "Beat grid"
+name = "Grid clicks switched off"
+text = "Grid clicks off for deck {deck}"
+
+[[message]]
+id = "grid_later"
+category = "Beat grid"
+name = "Grid moved later"
+text = "later, {moved}"
+
+[[message]]
+id = "grid_earlier"
+category = "Beat grid"
+name = "Grid moved earlier"
+text = "earlier, {moved}"
+
+[[message]]
+id = "grid_total_plus"
+category = "Beat grid"
+name = "Grid moved: total later"
+text = "total plus {ms} milliseconds"
+
+[[message]]
+id = "grid_total_minus"
+category = "Beat grid"
+name = "Grid moved: total earlier"
+text = "total minus {ms} milliseconds"
+
+[[message]]
+id = "grid_total_zero"
+category = "Beat grid"
+name = "Grid moved: back where it was"
+text = "back where it was"
+
+[[message]]
+id = "grid_tapped"
+category = "Beat grid"
+name = "Tapped BPM"
+text = "tapped {bpm}"
+
+[[message]]
+id = "grid_on_beat"
+category = "Beat grid"
+name = "Playhead on the beat"
+text = "On the beat"
+
+[[message]]
+id = "grid_after_beat"
+category = "Beat grid"
+name = "Playhead after the beat"
+text = "{ms} milliseconds after the beat"
+
+[[message]]
+id = "grid_before_beat"
+category = "Beat grid"
+name = "Playhead before the beat"
+text = "{ms} milliseconds before the beat"
+
+[[message]]
+id = "grid_none"
+category = "Beat grid"
+name = "Track without a beat grid"
+text = "This track has no beat grid"
+
+# --- Mixxx Access ------------------------------------------------------------------
+
+[[message]]
+id = "announcements_on"
+category = "Mixxx Access"
+name = "Announcements switched on"
+text = "Announcements on"
+
+[[message]]
+id = "announcements_off"
+category = "Mixxx Access"
+name = "Announcements switched off"
+text = "Announcements off"
+
+[[message]]
+id = "key_help_on"
+category = "Mixxx Access"
+name = "Key help switched on"
+text = "Key help on. Press any Mixxx Access key to hear what it does."
+
+[[message]]
+id = "key_help_off"
+category = "Mixxx Access"
+name = "Key help switched off"
+text = "Key help off"
+
+[[message]]
+id = "widgets_written"
+category = "Mixxx Access"
+name = "Widget list written (for developers)"
+text = "{count} widgets written to the plugin log"

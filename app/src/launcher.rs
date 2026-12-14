@@ -50,7 +50,8 @@ pub fn launch(general: &General, plugin_dir: &Path, token: &str) -> std::io::Res
         .env("QT_PLUGIN_PATH", plugin_path)
         .env("QT_QPA_GENERIC_PLUGINS", "mixxxaccess")
         .env("MIXXXACCESS_TOKEN", token)
-        .env("MIXXXACCESS_PORT", general.port.to_string());
+        .env("MIXXXACCESS_PORT", general.port.to_string())
+        .env("MIXXXACCESS_LOG_DIR", crate::applog::log_dir());
     if let Some(dir) = Path::new(&general.mixxx_path).parent() {
         command.current_dir(dir);
     }

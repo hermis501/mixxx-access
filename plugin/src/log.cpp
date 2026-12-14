@@ -10,12 +10,17 @@ namespace mixxxaccess {
 
 namespace {
 
+// The app passes its own log folder (a portable copy keeps it next to the
+// exe); without it (manual bridge tests), %LOCALAPPDATA%\MixxxAccess\logs.
 QString logFilePath() {
-    QString base = qEnvironmentVariable("LOCALAPPDATA");
-    if (base.isEmpty()) {
-        base = QDir::tempPath();
+    QString dir = qEnvironmentVariable("MIXXXACCESS_LOG_DIR");
+    if (dir.isEmpty()) {
+        QString base = qEnvironmentVariable("LOCALAPPDATA");
+        if (base.isEmpty()) {
+            base = QDir::tempPath();
+        }
+        dir = base + QStringLiteral("/MixxxAccess/logs");
     }
-    const QString dir = base + QStringLiteral("/MixxxAccess/logs");
     QDir().mkpath(dir);
     return dir + QStringLiteral("/plugin.log");
 }

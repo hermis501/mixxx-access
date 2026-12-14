@@ -106,12 +106,16 @@ pub fn unsupported_reason(mixxx_exe: &Path) -> Option<String> {
     } else {
         "a different Qt version".to_string()
     };
-    Some(format!(
-        "{} is not supported by this version of Mixxx Access. \
-         It uses {qt}, Mixxx Access needs Qt {want_major}.{want_minor} or newer within Qt {want_major}. \
-         Please check for a Mixxx Access update.",
-        mixxx_description(mixxx_exe)
-    ))
+    Some(
+        crate::msg!(
+            "app_mixxx_unsupported",
+            mixxx = mixxx_description(mixxx_exe),
+            qt = qt,
+            needed = format!("{want_major}.{want_minor}"),
+            major = want_major
+        )
+        .unwrap_or_default(),
+    )
 }
 
 /// Name of the event the plugin creates once Qt has loaded it. Must match

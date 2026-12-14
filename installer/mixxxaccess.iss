@@ -59,7 +59,6 @@ Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs 
 
 [Icons]
 Name: "{autoprograms}\{#AppName}\{#AppName}"; Filename: "{app}\{#AppExe}"; Comment: "Start Mixxx with screen reader support"
-Name: "{autoprograms}\{#AppName}\{#AppName} keys"; Filename: "{app}\KEYS.txt"
 Name: "{autoprograms}\{#AppName}\{#AppName} README"; Filename: "{app}\README.txt"
 Name: "{autoprograms}\{#AppName}\{#AppName} settings"; Filename: "{app}\{#AppExe}"; Parameters: "--open-settings"; Comment: "Change the Mixxx Access keys"
 Name: "{autoprograms}\{#AppName}\Uninstall {#AppName}"; Filename: "{uninstallexe}"
@@ -73,6 +72,11 @@ Filename: "{app}\{#AppExe}"; Description: "Start {#AppName} now"; Flags: postins
 ; Where Mixxx is (found by setup or chosen by the user). Mixxx Access reads it
 ; (app/src/registry.rs); HKA is HKLM for all users, HKCU for "just me".
 Root: HKA; Subkey: "Software\Mixxx Access"; ValueType: string; ValueName: "MixxxPath"; ValueData: "{code:MixxxPathValue}"; Flags: uninsdeletekey
+
+[InstallDelete]
+; Versions before 1.3 had a key list; the key editor shows the keys now.
+Type: files; Name: "{app}\KEYS.txt"
+Type: files; Name: "{autoprograms}\{#AppName}\{#AppName} keys.lnk"
 
 [UninstallDelete]
 ; Left by versions before 1.0.

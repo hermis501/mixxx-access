@@ -1,4 +1,5 @@
-//! Log of the companion app: %LOCALAPPDATA%\MixxxAccess\logs\app.log
+//! Log of the companion app: %LOCALAPPDATA%\MixxxAccess\logs\app.log, or
+//! logs\app.log next to the exe of a portable copy
 //! (recreated on every start). Release builds have no console window, so
 //! this is where errors and spoken text end up; lines are also printed to
 //! stdout for development and tests.
@@ -11,7 +12,11 @@ use std::time::Instant;
 
 static LOG: Mutex<Option<(File, Instant)>> = Mutex::new(None);
 
+/// Also passed to the plugin (MIXXXACCESS_LOG_DIR) for its plugin.log.
 pub fn log_dir() -> PathBuf {
+    if let Some(dir) = crate::config::portable_dir() {
+        return dir.join("logs");
+    }
     let base = std::env::var_os("LOCALAPPDATA")
         .map(PathBuf::from)
         .unwrap_or_else(std::env::temp_dir);
@@ -25,6 +30,9 @@ pub fn init() {
         *LOG.lock().unwrap() = Some((file, Instant::now()));
     }
     line(format!("Mixxx Access {}", env!("CARGO_PKG_VERSION")));
+    if let Some(dir) = crate::config::portable_dir() {
+        line(format!("portable: settings and logs in {}", dir.display()));
+    }
 }
 
 pub fn line(message: impl AsRef<str>) {

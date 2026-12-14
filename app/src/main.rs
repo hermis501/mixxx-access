@@ -4,7 +4,6 @@
 //! spoken feedback through the plugin's local bridge.
 //!
 //! Command line (used by the release build):
-//!   mixxxaccess --write-keys <file>   write the key list (KEYS.txt)
 //!   mixxxaccess --open-settings       open the key editor (in the running
 //!                                     instance, or on its own)
 //!   mixxxaccess --list-controls       print every control the functions use
@@ -29,6 +28,7 @@ mod keylist;
 mod keymap;
 mod keys;
 mod launcher;
+mod messages;
 mod mixxxcheck;
 mod registry;
 mod speech;
@@ -75,7 +75,6 @@ fn main() -> ExitCode {
             println!("{}", env!("CARGO_PKG_VERSION"));
             return ExitCode::SUCCESS;
         }
-        Some("--write-keys") => return write_keys(args.get(1)),
         Some("--open-settings") => return open_settings(),
         Some("--list-controls") => {
             list_controls();
@@ -112,7 +111,8 @@ fn main() -> ExitCode {
         Ok(()) => ExitCode::SUCCESS,
         Err(Stop::Error(message)) => {
             applog::line(format!("error: {message}"));
-            say_before_exit(&speech, format!("Mixxx Access error. {message}"));
+            let text = msg!("app_error", message = message).unwrap_or_default();
+            say_before_exit(&speech, text);
             ExitCode::FAILURE
         }
         Err(Stop::Notice(message)) => {
@@ -190,30 +190,13 @@ fn run_test_script(script: &str, pressed: &mpsc::Sender<hotkeys::Pressed>, clien
 /// Speaks a final message and waits until it has (roughly) been said: the
 /// speech thread dies with the process.
 fn say_before_exit(speech: &Speech, text: String) {
+    if text.is_empty() {
+        return; // switched off in the announcements
+    }
     // About 14 characters per second at default screen reader rates.
     let seconds = (text.len() as u64 / 14).max(4);
     speech.say(text);
     thread::sleep(Duration::from_secs(seconds));
-}
-
-fn write_keys(path: Option<&String>) -> ExitCode {
-    let Some(path) = path else {
-        eprintln!("usage: mixxxaccess --write-keys <file>");
-        return ExitCode::FAILURE;
-    };
-    match keylist::default_key_list() {
-        Ok(text) => match std::fs::write(path, text.replace('\n', "\r\n")) {
-            Ok(()) => ExitCode::SUCCESS,
-            Err(e) => {
-                eprintln!("cannot write {path}: {e}");
-                ExitCode::FAILURE
-            }
-        },
-        Err(e) => {
-            eprintln!("{e}");
-            ExitCode::FAILURE
-        }
-    }
 }
 
 /// Opens the key editor: in the running Mixxx Access, whose hotkeys then
@@ -266,6 +249,7 @@ fn hotkey_entries(config: &config::Config) -> Result<Vec<hotkeys::Entry>, String
 /// Re-reads config.toml after the key editor saved it.
 fn reload_hotkeys(path: &Path) -> Result<(), String> {
     let config = config::load(path)?;
+    config::apply(&config);
     let entries = hotkey_entries(&config)?;
     applog::line(format!("keys reloaded: {} hotkeys", entries.len()));
     hotkeys::replace(entries);
@@ -355,8 +339,9 @@ fn run(speech: &Speech) -> Result<(), Stop> {
     let config::Loaded { config, path: config_path, created } = config::load_or_create()?;
     applog::line(format!("Configuration: {}", config_path.display()));
     applog::line(format!("Mixxx: {}", config.general.mixxx_path));
+    config::apply(&config);
     if created {
-        speech.queue("Welcome to Mixxx Access. Your settings file was created.");
+        speech.queue_msg(msg!("app_welcome"));
     }
 
     let entries = hotkey_entries(&config)?;
@@ -365,7 +350,7 @@ fn run(speech: &Speech) -> Result<(), Stop> {
         .ok_or("The Mixxx plugin (plugins\\generic\\mixxxaccess.dll) was not found.")?;
     // The plugin is only loaded into a Mixxx that Mixxx Access starts.
     if mixxxcheck::mixxx_running() {
-        return Err(Stop::Notice("Mixxx is running. Please close it first.".into()));
+        return Err(Stop::Notice(msg!("app_mixxx_running").unwrap_or_default()));
     }
     let mixxx_exe = Path::new(&config.general.mixxx_path);
     applog::line(mixxxcheck::mixxx_description(mixxx_exe));
@@ -374,7 +359,7 @@ fn run(speech: &Speech) -> Result<(), Stop> {
     }
 
     let token = launcher::random_token();
-    speech.queue("Starting Mixxx");
+    speech.queue_msg(msg!("app_starting"));
     let child = launcher::launch(&config.general, &plugin_dir, &token)
         .map_err(|e| format!("Cannot start Mixxx at {}: {e}", config.general.mixxx_path))?;
     let mixxx_pid = child.id();
@@ -390,12 +375,8 @@ fn run(speech: &Speech) -> Result<(), Stop> {
             return Err("Mixxx closed while starting.".into());
         }
         mixxxcheck::PluginLoad::NotLoaded => {
-            return Err(Stop::Notice(format!(
-                "{} did not load the Mixxx Access plugin, so this Mixxx version is probably \
-                 not supported. Mixxx keeps running, without Mixxx Access. \
-                 Please check for a Mixxx Access update.",
-                mixxxcheck::mixxx_description(mixxx_exe)
-            )));
+            let mixxx = mixxxcheck::mixxx_description(mixxx_exe);
+            return Err(Stop::Notice(msg!("app_plugin_not_loaded", mixxx = mixxx).unwrap_or_default()));
         }
     }
 
@@ -520,7 +501,7 @@ fn run(speech: &Speech) -> Result<(), Stop> {
             .expect("spawn watcher");
     }
 
-    speech.say("Mixxx Access ready. Deck 1 selected. Control Alt F12 turns key help on or off.");
+    speech.say_msg(msg!("app_ready"));
     {
         // Report taken hotkeys once Mixxx has been focused at least once.
         let speech = speech.clone();
@@ -528,11 +509,7 @@ fn run(speech: &Speech) -> Result<(), Stop> {
             thread::sleep(Duration::from_secs(5));
             let failed = hotkeys::failed();
             if !failed.is_empty() {
-                speech.queue(format!(
-                    "{} hotkeys are used by another program: {}",
-                    failed.len(),
-                    failed.join(", ")
-                ));
+                speech.queue_msg(msg!("app_hotkeys_taken", count = failed.len(), functions = failed.join(", ")));
             }
         });
     }

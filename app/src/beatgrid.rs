@@ -9,14 +9,13 @@
 //! the playhead against the grid.
 
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex};
+use std::sync::Mutex;
 use std::thread;
 use std::time::{Duration, Instant};
 
 use crate::actions::Context;
 use crate::bridge::{self, Client, Error};
 use crate::format;
-use crate::speech::Speech;
 
 const UNIT: &str = "[EffectRack1_EffectUnit4]";
 const METRONOME_ID: &str = "org.mixxx.effects.metronome";
@@ -69,16 +68,14 @@ pub fn toggle_clicks(ctx: &Context, deck: u8) -> bridge::Result<()> {
         let was_deck = clicks.deck;
         turn_off(&ctx.client, clicks)?;
         if was_deck == deck {
-            ctx.speech.say(format!("Grid clicks off for deck {deck}"));
+            ctx.speech.say_msg(crate::msg!("grid_clicks_off", deck = deck));
             return Ok(());
         }
     }
     let clicks = turn_on(&ctx.client, deck)?;
     state.clicks = Some(clicks);
     state.moved_steps.insert(deck, 0);
-    ctx.speech.say(format!(
-        "Grid clicks on for deck {deck}. Play the track: the clicks are the beat grid."
-    ));
+    ctx.speech.say_msg(crate::msg!("grid_clicks_on", deck = deck));
     Ok(())
 }
 
@@ -177,13 +174,17 @@ pub fn move_grid(ctx: &Context, deck: u8, steps: i32) -> bridge::Result<()> {
         *moved += steps;
         *moved * MOVE_STEP_MS
     };
-    let direction = if steps > 0 { "later" } else { "earlier" };
-    let total_text = match total {
-        0 => "back where it was".to_string(),
-        t if t > 0 => format!("total plus {t} milliseconds"),
-        t => format!("total minus {} milliseconds", -t),
-    };
-    ctx.speech.say(format!("{direction}, {total_text}"));
+    let total = match total {
+        0 => crate::msg!("grid_total_zero"),
+        t if t > 0 => crate::msg!("grid_total_plus", ms = t),
+        t => crate::msg!("grid_total_minus", ms = -t),
+    }
+    .unwrap_or_default();
+    ctx.speech.say_msg(if steps > 0 {
+        crate::msg!("grid_later", moved = total)
+    } else {
+        crate::msg!("grid_earlier", moved = total)
+    });
     Ok(())
 }
 
@@ -202,15 +203,11 @@ pub fn tap(ctx: &Context, deck: u8) -> bridge::Result<()> {
         if state.lock().unwrap().last_tap != Some(now) {
             return; // a later tap will report
         }
-        speak_bpm(&client, &speech, &group, "tapped");
+        if let Ok(bpm) = client.get(&group, "file_bpm") {
+            speech.say_msg(crate::msg!("grid_tapped", bpm = format::Format::BpmPrecise.speak(bpm)));
+        }
     });
     Ok(())
-}
-
-fn speak_bpm(client: &Arc<Client>, speech: &Speech, group: &str, prefix: &str) {
-    if let Ok(bpm) = client.get(group, "file_bpm") {
-        speech.say(format!("{prefix} {}", format::Format::BpmPrecise.speak(bpm)));
-    }
 }
 
 /// Where the playhead is relative to the grid: "12 milliseconds after the beat".
@@ -220,24 +217,24 @@ pub fn say_offset(ctx: &Context, deck: u8) -> bridge::Result<()> {
     let bpm = ctx.client.get(&group, "file_bpm")?;
     let distance = ctx.client.get(&group, "beat_distance")?;
     if bpm <= 0.0 {
-        ctx.speech.say("This track has no beat grid");
+        ctx.speech.say_msg(crate::msg!("grid_none"));
         return Ok(());
     }
-    ctx.speech.say(offset_text(distance, bpm));
+    ctx.speech.say_msg(offset_text(distance, bpm));
     Ok(())
 }
 
 /// `distance` is Mixxx's beat_distance: 0 on a beat, 0.5 halfway to the next.
-fn offset_text(distance: f64, bpm: f64) -> String {
+fn offset_text(distance: f64, bpm: f64) -> Option<String> {
     let beat_ms = 60_000.0 / bpm;
     let after = distance * beat_ms;
     let before = (1.0 - distance) * beat_ms;
     if after.min(before) <= ON_BEAT_MS {
-        "On the beat".to_string()
+        crate::msg!("grid_on_beat")
     } else if after <= before {
-        format!("{} milliseconds after the beat", after.round())
+        crate::msg!("grid_after_beat", ms = after.round())
     } else {
-        format!("{} milliseconds before the beat", before.round())
+        crate::msg!("grid_before_beat", ms = before.round())
     }
 }
 
@@ -252,12 +249,16 @@ fn check_track(client: &Client, group: &str) -> bridge::Result<()> {
 mod tests {
     use super::*;
 
+    fn offset_text_s(distance: f64, bpm: f64) -> String {
+        offset_text(distance, bpm).unwrap()
+    }
+
     #[test]
     fn offsets() {
         // 120 BPM: 500 ms per beat.
-        assert_eq!(offset_text(0.0, 120.0), "On the beat");
-        assert_eq!(offset_text(0.024, 120.0), "12 milliseconds after the beat");
-        assert_eq!(offset_text(0.98, 120.0), "10 milliseconds before the beat");
-        assert_eq!(offset_text(0.999, 120.0), "On the beat");
+        assert_eq!(offset_text_s(0.0, 120.0), "On the beat");
+        assert_eq!(offset_text_s(0.024, 120.0), "12 milliseconds after the beat");
+        assert_eq!(offset_text_s(0.98, 120.0), "10 milliseconds before the beat");
+        assert_eq!(offset_text_s(0.999, 120.0), "On the beat");
     }
 }

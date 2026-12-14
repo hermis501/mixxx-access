@@ -16,10 +16,20 @@ const SAME_TEMPO: f64 = 0.005;
 /// Tempo close enough that the beats can be lined up by nudging. Mixxx's
 /// small tempo step is about 0.06 BPM at 120 BPM, so exact matches are rare.
 const CLOSE_TEMPO: f64 = 0.05;
-/// Beats this close are in sync (about what ears tolerate).
-const ALIGNED_MS: f64 = 10.0;
-/// How often the monitor reports.
-const MONITOR_INTERVAL: Duration = Duration::from_millis(1500);
+
+/// Beats this close are in sync (Settings; 10 ms, about what ears tolerate).
+fn aligned_ms() -> f64 {
+    crate::config::settings().beatmatch_aligned_ms
+}
+
+/// How often the monitor reports (Settings).
+fn monitor_interval() -> Duration {
+    Duration::from_secs_f64(crate::config::settings().beatmatch_interval.max(0.2))
+}
+
+fn text(message: Option<String>) -> String {
+    message.unwrap_or_default()
+}
 
 /// The controls read for each deck, in this order.
 const DECK_CONTROLS: [&str; 5] = ["track_loaded", "play", "bpm", "beat_distance", "volume"];
@@ -121,58 +131,68 @@ pub fn compare(current: &DeckBeat, reference: &DeckBeat) -> Option<Comparison> {
 
 fn tempo_text(c: &Comparison) -> String {
     let d = c.tempo_difference;
-    if d.abs() < SAME_TEMPO {
-        "same tempo".into()
+    text(if d.abs() < SAME_TEMPO {
+        crate::msg!("beatmatch_same_tempo")
     } else if d > 0.0 {
-        format!("{:.2} BPM faster, slow down", d)
+        crate::msg!("beatmatch_faster", bpm = format!("{d:.2}"))
     } else {
-        format!("{:.2} BPM slower, speed up", -d)
-    }
+        crate::msg!("beatmatch_slower", bpm = format!("{:.2}", -d))
+    })
 }
 
 fn offset_text(ms: f64) -> String {
     let rounded = ms.abs().round();
-    if ms.abs() < ALIGNED_MS {
-        "Beats aligned".into()
+    text(if ms.abs() < aligned_ms() {
+        crate::msg!("beatmatch_aligned")
     } else if ms > 0.0 {
-        format!("Beats {rounded} milliseconds ahead, nudge slower")
+        crate::msg!("beatmatch_ahead", ms = rounded)
     } else {
-        format!("Beats {rounded} milliseconds behind, nudge faster")
-    }
+        crate::msg!("beatmatch_behind", ms = rounded)
+    })
 }
 
 /// The full report: "Against deck 2: 0.12 BPM faster, slow down. Beats 25
 /// milliseconds ahead, nudge slower".
 pub fn report_text(current: u8, c: &Comparison) -> String {
-    let against = match c.factor {
-        f if f > 1.0 => format!("Against deck {}, at double tempo", c.reference),
-        f if f < 1.0 => format!("Against deck {}, at half tempo", c.reference),
-        _ => format!("Against deck {}", c.reference),
-    };
     let beats = match c.offset_ms {
         Some(ms) => offset_text(ms),
         None => paused_text(current, c),
     };
-    format!("{against}: {}. {beats}", tempo_text(c))
+    let (deck, tempo) = (c.reference, tempo_text(c));
+    text(match c.factor {
+        f if f > 1.0 => crate::msg!("beatmatch_against_double", deck = deck, tempo = tempo, beats = beats),
+        f if f < 1.0 => crate::msg!("beatmatch_against_half", deck = deck, tempo = tempo, beats = beats),
+        _ => crate::msg!("beatmatch_against", deck = deck, tempo = tempo, beats = beats),
+    })
 }
 
 fn paused_text(current: u8, c: &Comparison) -> String {
-    format!("Deck {} paused", if c.current_playing { c.reference } else { current })
+    text(crate::msg!("beatmatch_paused", deck = if c.current_playing { c.reference } else { current }))
 }
 
 /// The monitor's short report, and whether the decks are in sync.
 pub fn short_text(current: u8, c: &Comparison) -> (String, bool) {
     let d = c.tempo_difference;
     if d.abs() >= CLOSE_TEMPO {
-        let way = if d > 0.0 { "slow down" } else { "speed up" };
-        return (format!("{way} {:.2}", d.abs()), false);
+        let bpm = format!("{:.2}", d.abs());
+        let message = if d > 0.0 {
+            crate::msg!("beatmatch_monitor_slow_down", bpm = bpm)
+        } else {
+            crate::msg!("beatmatch_monitor_speed_up", bpm = bpm)
+        };
+        return (text(message), false);
     }
     match c.offset_ms {
-        Some(ms) if ms.abs() >= ALIGNED_MS => {
-            let way = if ms > 0.0 { "ahead" } else { "behind" };
-            (format!("{way} {}", ms.abs().round()), false)
+        Some(ms) if ms.abs() >= aligned_ms() => {
+            let rounded = ms.abs().round();
+            let message = if ms > 0.0 {
+                crate::msg!("beatmatch_monitor_ahead", ms = rounded)
+            } else {
+                crate::msg!("beatmatch_monitor_behind", ms = rounded)
+            };
+            (text(message), false)
         }
-        Some(_) => ("in sync".into(), true),
+        Some(_) => (text(crate::msg!("beatmatch_monitor_in_sync")), true),
         None => (paused_text(current, c), true),
     }
 }
@@ -181,17 +201,17 @@ pub fn short_text(current: u8, c: &Comparison) -> (String, bool) {
 fn current_comparison(client: &Client, deck: u8) -> bridge::Result<Result<Comparison, String>> {
     let decks = read_decks(client)?;
     let Some(current) = decks.iter().find(|d| d.deck == deck) else {
-        return Ok(Err(format!("Deck {deck} does not exist")));
+        return Ok(Err(text(crate::msg!("beatmatch_no_deck", deck = deck))));
     };
     if !current.loaded {
-        return Ok(Err(format!("Deck {deck} has no track loaded")));
+        return Ok(Err(text(crate::msg!("beatmatch_no_track", deck = deck))));
     }
     let Some(reference) = choose_reference(&decks, deck) else {
-        return Ok(Err("No other deck has a track loaded".into()));
+        return Ok(Err(text(crate::msg!("beatmatch_no_other"))));
     };
     Ok(compare(current, reference).ok_or_else(|| {
         let missing = if current.bpm <= 0.0 { deck } else { reference.deck };
-        format!("Deck {missing} has no BPM")
+        text(crate::msg!("beatmatch_no_bpm", deck = missing))
     }))
 }
 
@@ -200,22 +220,23 @@ pub fn say(ctx: &Context, deck: u8) -> bridge::Result<()> {
         Ok(c) => report_text(deck, &c),
         Err(problem) => problem,
     };
-    ctx.speech.say(text);
+    ctx.speech.say_msg(Some(text));
     Ok(())
 }
 
-/// Monitor on / off: while on, the comparison is repeated every 1.5 s until
+/// Monitor on / off: while on, the comparison is repeated (every 1.5 s by
+/// default, Settings) until
 /// the beats are in sync; it speaks again when they drift apart.
 pub fn toggle_monitor(ctx: &Context, deck: u8) -> bridge::Result<()> {
     let mut monitor = ctx.beatmatch_monitor.lock().unwrap();
     if let Some(running) = monitor.take() {
         running.store(false, Ordering::Relaxed);
-        ctx.speech.say("Beatmatch monitor off");
+        ctx.speech.say_msg(crate::msg!("beatmatch_monitor_off"));
         return Ok(());
     }
     let running = Arc::new(AtomicBool::new(true));
     *monitor = Some(running.clone());
-    ctx.speech.say(format!("Beatmatch monitor on, deck {deck}"));
+    ctx.speech.say_msg(crate::msg!("beatmatch_monitor_on", deck = deck));
     let client = ctx.client.clone();
     let speech = ctx.speech.clone();
     thread::spawn(move || monitor_loop(&client, &speech, deck, &running));
@@ -225,7 +246,7 @@ pub fn toggle_monitor(ctx: &Context, deck: u8) -> bridge::Result<()> {
 fn monitor_loop(client: &Client, speech: &Speech, deck: u8, running: &AtomicBool) {
     let mut last = String::new();
     // Let "monitor on" be heard first.
-    thread::sleep(MONITOR_INTERVAL);
+    thread::sleep(monitor_interval());
     while running.load(Ordering::Relaxed) {
         let (text, settled) = match current_comparison(client, deck) {
             Ok(Ok(c)) => short_text(deck, &c),
@@ -236,11 +257,11 @@ fn monitor_loop(client: &Client, speech: &Speech, deck: u8, running: &AtomicBool
             }
         };
         // Adjustment hints repeat; a settled state is said once.
-        if !settled || text != last {
+        if !text.is_empty() && (!settled || text != last) {
             speech.say(text.as_str());
         }
         last = text;
-        thread::sleep(MONITOR_INTERVAL);
+        thread::sleep(monitor_interval());
     }
 }
 

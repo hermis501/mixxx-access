@@ -39,10 +39,6 @@ const GLOBAL_WATCHED: &[(&str, &str)] = &[
 /// Hotcues whose set/cleared state is announced (`hotcue_N_status`).
 const HOTCUES: u8 = 16;
 const HOTCUE_SETTLE: Duration = Duration::from_millis(150);
-/// Clipping is announced again only after this long without any.
-const CLIPPING_CLEAN: Duration = Duration::from_secs(30);
-/// "One minute left" when a playing deck's remaining time drops below this.
-const MINUTE_WARNING_SECONDS: f64 = 60.0;
 /// A warning can come again once the remaining time is this much above the
 /// point where it was said: the DJ jumped back, or loaded another track.
 /// Large enough that a loop near the end doesn't repeat it with every pass.
@@ -66,21 +62,10 @@ pub fn is_announced(group: &str, key: &str) -> bool {
     GLOBAL_WATCHED.contains(&(group, key))
 }
 
-/// "Playing" for the selected deck, "Deck 2 playing" for another one.
-pub fn on_deck(ctx: &Context, deck: u8, text: &str) -> String {
-    deck_phrase(ctx.deck(), deck, " ", text)
-}
-
-fn deck_phrase(current: u8, deck: u8, separator: &str, text: &str) -> String {
-    if deck == current { capitalize(text) } else { format!("Deck {deck}{separator}{text}") }
-}
-
-pub fn capitalize(text: &str) -> String {
-    let mut chars = text.chars();
-    match chars.next() {
-        Some(first) => first.to_uppercase().chain(chars).collect(),
-        None => String::new(),
-    }
+/// "Playing" for the selected deck, "Deck 2 playing" for another one; None
+/// when the message is switched off.
+pub fn on_deck(ctx: &Context, deck: u8, text: Option<String>) -> Option<String> {
+    crate::messages::on_deck(ctx.deck(), deck, text)
 }
 
 /// `hotcue_3_status` -> 3
@@ -141,10 +126,16 @@ fn subscribe_decks(ctx: &Context, decks: impl Iterator<Item = u8>, last: &mut Va
 }
 
 /// Whether clipping seen at `now` should be spoken: only when the channel
-/// was clean for `CLIPPING_CLEAN` before. `last_seen` is updated by every
+/// was clean for `quiet` before. `last_seen` is updated by every
 /// indicator change, on or off: both mean it was clipping until then.
-fn clipping_news(last_seen: &mut HashMap<String, Instant>, group: &str, on: bool, now: Instant) -> bool {
-    let was_clean = last_seen.get(group).is_none_or(|t| now.duration_since(*t) >= CLIPPING_CLEAN);
+fn clipping_news(
+    last_seen: &mut HashMap<String, Instant>,
+    group: &str,
+    on: bool,
+    now: Instant,
+    quiet: Duration,
+) -> bool {
+    let was_clean = last_seen.get(group).is_none_or(|t| now.duration_since(*t) >= quiet);
     last_seen.insert(group.to_string(), now);
     on && was_clean
 }
@@ -174,7 +165,8 @@ pub fn run(ctx: Arc<Context>, events: Receiver<Event>, mut last: Values) {
         let on = value != 0.0;
         if key == "peak_indicator" {
             // Tracked even while announcements are off or quiet.
-            if !clipping_news(&mut clipping_seen, &group, on, Instant::now()) {
+            let quiet = Duration::from_secs(u64::from(crate::config::settings().clipping_quiet_seconds));
+            if !clipping_news(&mut clipping_seen, &group, on, Instant::now(), quiet) {
                 continue;
             }
         }
@@ -184,20 +176,20 @@ pub fn run(ctx: Arc<Context>, events: Receiver<Event>, mut last: Values) {
 
         if key == "peak_indicator" {
             let text = match deck_number(&group) {
-                Some(deck) => on_deck(&ctx, deck, "clipping"),
-                None => "Main output clipping".to_string(),
+                Some(deck) => on_deck(&ctx, deck, crate::msg!("deck_clipping")),
+                None => crate::msg!("main_clipping"),
             };
-            ctx.speech.queue(text);
+            ctx.speech.queue_msg(text);
             continue;
         }
 
         if let Some(text) = global_text(&group, &key, value, previous) {
-            ctx.speech.queue(text);
+            ctx.speech.queue_msg(text);
             continue;
         }
         if let Some(n) = sampler_number(&group) {
             if key == "play" {
-                ctx.speech.queue(format!("Sampler {n} {}", if on { "playing" } else { "stopped" }));
+                ctx.speech.queue_msg(if on { crate::msg!("sampler_playing", n = n) } else { crate::msg!("sampler_stopped", n = n) });
             }
             continue;
         }
@@ -214,24 +206,20 @@ pub fn run(ctx: Arc<Context>, events: Receiver<Event>, mut last: Values) {
                     if !on {
                         continue;
                     }
-                    if deck == ctx.deck() {
-                        "No track loaded".to_string()
-                    } else {
-                        format!("Deck {deck} has no track loaded")
-                    }
+                    on_deck(&ctx, deck, crate::msg!("deck_no_track"))
                 } else {
-                    on_deck(&ctx, deck, if on { "playing" } else { "paused" })
+                    on_deck(&ctx, deck, if on { crate::msg!("deck_playing") } else { crate::msg!("deck_paused") })
                 }
             }
-            "sync_enabled" => on_deck(&ctx, deck, &format!("sync {}", on_off(on))),
-            "pfl" => on_deck(&ctx, deck, &format!("headphones {}", on_off(on))),
-            "keylock" => on_deck(&ctx, deck, &format!("key lock {}", on_off(on))),
+            "sync_enabled" => on_deck(&ctx, deck, if on { crate::msg!("deck_sync_on") } else { crate::msg!("deck_sync_off") }),
+            "pfl" => on_deck(&ctx, deck, if on { crate::msg!("deck_headphones_on") } else { crate::msg!("deck_headphones_off") }),
+            "keylock" => on_deck(&ctx, deck, if on { crate::msg!("deck_keylock_on") } else { crate::msg!("deck_keylock_off") }),
             "loop_enabled" => {
                 if on {
                     let size = ctx.client.get(&group, "beatloop_size").unwrap_or(0.0);
-                    on_deck(&ctx, deck, &format!("loop {}", crate::format::beats(size)))
+                    on_deck(&ctx, deck, crate::msg!("deck_loop_on", size = crate::format::beats(size)))
                 } else {
-                    on_deck(&ctx, deck, "loop off")
+                    on_deck(&ctx, deck, crate::msg!("deck_loop_off"))
                 }
             }
             "track_loaded" => {
@@ -239,9 +227,9 @@ pub fn run(ctx: Arc<Context>, events: Receiver<Event>, mut last: Values) {
                     // The skin's labels update right after the control does.
                     thread::sleep(Duration::from_millis(300));
                     let summary = ctx.track_summary(deck).unwrap_or_default();
-                    on_deck(&ctx, deck, &format!("loaded. {summary}"))
+                    on_deck(&ctx, deck, crate::msg!("deck_loaded", track = summary))
                 } else {
-                    on_deck(&ctx, deck, "empty")
+                    on_deck(&ctx, deck, crate::msg!("deck_empty"))
                 }
             }
             other => {
@@ -258,32 +246,36 @@ pub fn run(ctx: Arc<Context>, events: Receiver<Event>, mut last: Values) {
                     continue;
                 }
                 // 0 = empty, 1 = set, 2 = active saved loop.
-                on_deck(&ctx, deck, &format!("hotcue {n} {}", if settled { "set" } else { "cleared" }))
+                let text = if settled {
+                    crate::msg!("deck_hotcue_set", n = n)
+                } else {
+                    crate::msg!("deck_hotcue_cleared", n = n)
+                };
+                on_deck(&ctx, deck, text)
             }
         };
         // Queue rather than interrupt, so a burst of changes is heard in full.
-        ctx.speech.queue(text);
+        ctx.speech.queue_msg(text);
     }
 }
 
 /// Announcements for Auto DJ, recording, broadcasting and the microphone.
-fn global_text(group: &str, key: &str, value: f64, previous: Option<f64>) -> Option<String> {
+/// The outer Option: whether this change is announced; the inner one: the
+/// text, None when the user switched that message off.
+fn global_text(group: &str, key: &str, value: f64, previous: Option<f64>) -> Option<Option<String>> {
     let on = value != 0.0;
+    let either = |on: bool, yes: Option<String>, no: Option<String>| Some(if on { yes } else { no });
     match (group, key) {
-        ("[AutoDJ]", "enabled") => Some(format!("Auto DJ {}", on_off(on))),
-        ("[Microphone]", "talkover") => Some(format!("Microphone {}", on_off(on))),
-        ("[Shoutcast]", "enabled") => Some(format!("Live broadcast {}", on_off(on))),
-        ("[Shoutcast]", "status") if value == BROADCAST_CONNECTED => {
-            Some("Live broadcast connected".to_string())
-        }
-        ("[Shoutcast]", "status") if value == BROADCAST_FAILURE => {
-            Some("Live broadcast failed to connect".to_string())
-        }
-        ("[Recording]", "status") if value == RECORDING_ON => Some("Recording started".to_string()),
+        ("[AutoDJ]", "enabled") => either(on, crate::msg!("autodj_on"), crate::msg!("autodj_off")),
+        ("[Microphone]", "talkover") => either(on, crate::msg!("microphone_on"), crate::msg!("microphone_off")),
+        ("[Shoutcast]", "enabled") => either(on, crate::msg!("broadcast_on"), crate::msg!("broadcast_off")),
+        ("[Shoutcast]", "status") if value == BROADCAST_CONNECTED => Some(crate::msg!("broadcast_connected")),
+        ("[Shoutcast]", "status") if value == BROADCAST_FAILURE => Some(crate::msg!("broadcast_failed")),
+        ("[Recording]", "status") if value == RECORDING_ON => Some(crate::msg!("recording_started")),
         ("[Recording]", "status")
             if value == RECORDING_OFF && previous.is_some_and(|p| p != RECORDING_OFF) =>
         {
-            Some("Recording stopped".to_string())
+            Some(crate::msg!("recording_stopped"))
         }
         _ => None,
     }
@@ -306,17 +298,26 @@ struct DeckTime {
 struct DeckWarnings {
     last_remaining: Option<f64>,
     /// Remaining time when each warning was said.
-    minute_said_at: Option<f64>,
+    first_said_at: Option<f64>,
     end_said_at: Option<f64>,
+}
+
+/// A time warning to give.
+#[derive(Debug, PartialEq)]
+enum Warning {
+    /// The first warning, at the time set in Settings ("One minute left").
+    First,
+    /// Mixxx's end-of-track warning started; seconds left, rounded.
+    End(u32),
 }
 
 const TIME_CONTROLS: [&str; 5] = ["track_loaded", "play", "volume", "time_remaining", "end_of_track"];
 
 /// Polls the playing decks once a second and warns twice before the end of
-/// a track: "one minute left", then "30 seconds left" when Mixxx's own
-/// end-of-track warning starts (the number is the real remaining time).
-/// Each warning is said once per approach to the end, and only for decks
-/// that can be heard. Runs until the bridge goes away.
+/// a track: at the time set in Settings ("One minute left"), then "30
+/// seconds left" when Mixxx's own end-of-track warning starts (the number is
+/// the real remaining time). Each warning is said once per approach to the
+/// end, and only for decks that can be heard. Runs until the bridge goes away.
 pub fn run_time_warnings(ctx: Arc<Context>) {
     let mut warnings: HashMap<u8, DeckWarnings> = HashMap::new();
     loop {
@@ -329,6 +330,7 @@ pub fn run_time_warnings(ctx: Arc<Context>) {
             .flat_map(|deck| TIME_CONTROLS.iter().map(move |key| (format!("[Channel{deck}]"), key.to_string())))
             .collect();
         let Ok(values) = ctx.client.get_many(&controls) else { continue };
+        let first_at = crate::config::settings().first_warning_seconds;
         for (i, v) in values.chunks(TIME_CONTROLS.len()).enumerate() {
             let deck = i as u8 + 1;
             let now = DeckTime {
@@ -339,23 +341,28 @@ pub fn run_time_warnings(ctx: Arc<Context>) {
                 end_of_track: v[4] != 0.0,
             };
             let state = warnings.entry(deck).or_default();
-            if let Some(text) = time_warning(state, now)
-                && ctx.announce.load(Ordering::Relaxed)
-            {
-                ctx.speech.queue(deck_phrase(ctx.deck(), deck, ", ", &text));
+            let Some(warning) = time_warning(state, now, f64::from(first_at)) else { continue };
+            if !ctx.announce.load(Ordering::Relaxed) {
+                continue;
             }
+            let text = match warning {
+                Warning::First => crate::msg!("time_first_warning", time = time_words(first_at)),
+                Warning::End(n) => crate::msg!("time_end_warning", n = n),
+            };
+            ctx.speech.queue_msg(crate::messages::on_deck_warning(ctx.deck(), deck, text));
         }
     }
 }
 
-/// The warning to say for this poll, if any.
-fn time_warning(state: &mut DeckWarnings, now: DeckTime) -> Option<String> {
+/// The warning to give for this poll, if any. `first_at`: seconds before the
+/// end for the first warning, 0 for none.
+fn time_warning(state: &mut DeckWarnings, now: DeckTime, first_at: f64) -> Option<Warning> {
     if !now.loaded {
         *state = DeckWarnings::default();
         return None;
     }
     let rearmed = |said: Option<f64>| said.filter(|at| now.remaining <= at + WARNING_REARM_SECONDS);
-    state.minute_said_at = rearmed(state.minute_said_at);
+    state.first_said_at = rearmed(state.first_said_at);
     state.end_said_at = rearmed(state.end_said_at);
     if !now.playing {
         state.last_remaining = None;
@@ -367,31 +374,34 @@ fn time_warning(state: &mut DeckWarnings, now: DeckTime) -> Option<String> {
     }
     if now.end_of_track && state.end_said_at.is_none() {
         state.end_said_at = Some(now.remaining);
-        state.minute_said_at.get_or_insert(now.remaining);
-        return Some(seconds_left(now.remaining));
+        state.first_said_at.get_or_insert(now.remaining);
+        return Some(Warning::End(rounded_seconds(now.remaining)));
     }
-    if state.minute_said_at.is_none() && crosses_minute(before, now.remaining) {
-        state.minute_said_at = Some(now.remaining);
-        return Some("one minute left".to_string());
+    if first_at > 0.0 && state.first_said_at.is_none() && crosses(before, now.remaining, first_at) {
+        state.first_said_at = Some(now.remaining);
+        return Some(Warning::First);
     }
     None
 }
 
-/// "30 seconds left": whole seconds, in steps of 5 from 10 seconds up.
-fn seconds_left(remaining: f64) -> String {
+/// Whole seconds, in steps of 5 from 10 seconds up: 29.6 -> 30, 7.4 -> 7.
+fn rounded_seconds(remaining: f64) -> u32 {
     let seconds = if remaining >= 10.0 { (remaining / 5.0).round() * 5.0 } else { remaining.round().max(1.0) };
-    match seconds as u32 {
-        1 => "1 second left".to_string(),
-        n => format!("{n} seconds left"),
+    seconds as u32
+}
+
+/// "one minute", "2 minutes", "90 seconds".
+fn time_words(seconds: u32) -> String {
+    match seconds {
+        60 => "one minute".into(),
+        s if s % 60 == 0 => format!("{} minutes", s / 60),
+        1 => "1 second".into(),
+        s => format!("{s} seconds"),
     }
 }
 
-fn crosses_minute(before: Option<f64>, now: f64) -> bool {
-    before.is_some_and(|b| b > MINUTE_WARNING_SECONDS) && now <= MINUTE_WARNING_SECONDS && now > 0.0
-}
-
-fn on_off(on: bool) -> &'static str {
-    if on { "on" } else { "off" }
+fn crosses(before: Option<f64>, now: f64, at: f64) -> bool {
+    before.is_some_and(|b| b > at) && now <= at && now > 0.0
 }
 
 fn deck_number(group: &str) -> Option<u8> {
@@ -433,18 +443,12 @@ mod tests {
 
     #[test]
     fn global_announcements() {
-        assert_eq!(global_text("[AutoDJ]", "enabled", 1.0, Some(0.0)).as_deref(), Some("Auto DJ on"));
-        assert_eq!(global_text("[Recording]", "status", 2.0, Some(1.0)).as_deref(), Some("Recording started"));
-        assert_eq!(global_text("[Recording]", "status", 0.0, Some(2.0)).as_deref(), Some("Recording stopped"));
-        assert_eq!(global_text("[Recording]", "status", 1.0, Some(0.0)), None); // getting ready
-        assert_eq!(global_text("[Shoutcast]", "status", 3.0, Some(1.0)).as_deref(), Some("Live broadcast failed to connect"));
-    }
-
-    #[test]
-    fn names_only_other_decks() {
-        assert_eq!(deck_phrase(1, 1, " ", "loop 4 beats"), "Loop 4 beats");
-        assert_eq!(deck_phrase(1, 2, " ", "playing"), "Deck 2 playing");
-        assert_eq!(deck_phrase(2, 1, ", ", "one minute left"), "Deck 1, one minute left");
+        let text = |g, k, v, p| global_text(g, k, v, p).map(|t| t.unwrap_or_default());
+        assert_eq!(text("[AutoDJ]", "enabled", 1.0, Some(0.0)).as_deref(), Some("Auto DJ on"));
+        assert_eq!(text("[Recording]", "status", 2.0, Some(1.0)).as_deref(), Some("Recording started"));
+        assert_eq!(text("[Recording]", "status", 0.0, Some(2.0)).as_deref(), Some("Recording stopped"));
+        assert_eq!(text("[Recording]", "status", 1.0, Some(0.0)), None); // getting ready
+        assert_eq!(text("[Shoutcast]", "status", 3.0, Some(1.0)).as_deref(), Some("Live broadcast failed to connect"));
     }
 
     #[test]
@@ -452,73 +456,89 @@ mod tests {
         let mut seen = HashMap::new();
         let t0 = Instant::now();
         let at = |s: u64| t0 + Duration::from_secs(s);
-        assert!(clipping_news(&mut seen, "[Main]", true, at(0)));
-        assert!(!clipping_news(&mut seen, "[Main]", false, at(1)));
-        assert!(!clipping_news(&mut seen, "[Main]", true, at(6))); // still clipping now and then
-        assert!(!clipping_news(&mut seen, "[Main]", true, at(30)));
-        assert!(clipping_news(&mut seen, "[Main]", true, at(61))); // clean for 31 s
-        assert!(clipping_news(&mut seen, "[Channel1]", true, at(61))); // channels are separate
+        let quiet = Duration::from_secs(30);
+        assert!(clipping_news(&mut seen, "[Main]", true, at(0), quiet));
+        assert!(!clipping_news(&mut seen, "[Main]", false, at(1), quiet));
+        assert!(!clipping_news(&mut seen, "[Main]", true, at(6), quiet)); // still clipping now and then
+        assert!(!clipping_news(&mut seen, "[Main]", true, at(30), quiet));
+        assert!(clipping_news(&mut seen, "[Main]", true, at(61), quiet)); // clean for 31 s
+        assert!(clipping_news(&mut seen, "[Channel1]", true, at(61), quiet)); // channels are separate
     }
 
     fn playing(remaining: f64, end_of_track: bool) -> DeckTime {
         DeckTime { loaded: true, playing: true, audible: true, remaining, end_of_track }
     }
 
+    const MINUTE: f64 = 60.0;
+
     #[test]
-    fn minute_warning_only_on_crossing() {
-        assert!(crosses_minute(Some(60.5), 59.6));
-        assert!(!crosses_minute(None, 40.0)); // short track just started
-        assert!(!crosses_minute(Some(50.0), 49.0)); // already below
-        assert!(!crosses_minute(Some(61.0), 0.0)); // stopped / ended
+    fn first_warning_only_on_crossing() {
+        assert!(crosses(Some(60.5), 59.6, MINUTE));
+        assert!(!crosses(None, 40.0, MINUTE)); // short track just started
+        assert!(!crosses(Some(50.0), 49.0, MINUTE)); // already below
+        assert!(!crosses(Some(61.0), 0.0, MINUTE)); // stopped / ended
     }
 
     #[test]
     fn warns_once_per_approach_to_the_end() {
         let mut s = DeckWarnings::default();
-        assert_eq!(time_warning(&mut s, playing(61.0, false)), None);
-        assert_eq!(time_warning(&mut s, playing(60.0, false)).as_deref(), Some("one minute left"));
-        assert_eq!(time_warning(&mut s, playing(31.0, false)), None);
-        assert_eq!(time_warning(&mut s, playing(29.6, true)).as_deref(), Some("30 seconds left"));
+        assert_eq!(time_warning(&mut s, playing(61.0, false), MINUTE), None);
+        assert_eq!(time_warning(&mut s, playing(60.0, false), MINUTE), Some(Warning::First));
+        assert_eq!(time_warning(&mut s, playing(31.0, false), MINUTE), None);
+        assert_eq!(time_warning(&mut s, playing(29.6, true), MINUTE), Some(Warning::End(30)));
         // A loop near the end: back and forth, end warning off and on.
         for _ in 0..3 {
-            assert_eq!(time_warning(&mut s, playing(38.0, false)), None);
-            assert_eq!(time_warning(&mut s, playing(28.0, true)), None);
+            assert_eq!(time_warning(&mut s, playing(38.0, false), MINUTE), None);
+            assert_eq!(time_warning(&mut s, playing(28.0, true), MINUTE), None);
         }
         // Jumped back a long way: both warnings come again.
-        assert_eq!(time_warning(&mut s, playing(120.0, false)), None);
-        assert_eq!(time_warning(&mut s, playing(60.0, false)).as_deref(), Some("one minute left"));
+        assert_eq!(time_warning(&mut s, playing(120.0, false), MINUTE), None);
+        assert_eq!(time_warning(&mut s, playing(60.0, false), MINUTE), Some(Warning::First));
     }
 
     #[test]
-    fn a_loop_across_the_minute_mark_warns_once() {
+    fn a_loop_across_the_warning_time_warns_once() {
         let mut s = DeckWarnings::default();
-        assert!(time_warning(&mut s, playing(62.0, false)).is_none());
-        assert!(time_warning(&mut s, playing(59.0, false)).is_some());
+        assert!(time_warning(&mut s, playing(62.0, false), MINUTE).is_none());
+        assert!(time_warning(&mut s, playing(59.0, false), MINUTE).is_some());
         for _ in 0..3 {
-            assert!(time_warning(&mut s, playing(62.0, false)).is_none());
-            assert!(time_warning(&mut s, playing(59.0, false)).is_none());
+            assert!(time_warning(&mut s, playing(62.0, false), MINUTE).is_none());
+            assert!(time_warning(&mut s, playing(59.0, false), MINUTE).is_none());
         }
+    }
+
+    #[test]
+    fn first_warning_time_comes_from_the_settings() {
+        let mut s = DeckWarnings::default();
+        assert!(time_warning(&mut s, playing(91.0, false), 90.0).is_none());
+        assert_eq!(time_warning(&mut s, playing(89.5, false), 90.0), Some(Warning::First));
+        let mut off = DeckWarnings::default();
+        assert!(time_warning(&mut off, playing(61.0, false), 0.0).is_none());
+        assert!(time_warning(&mut off, playing(59.0, false), 0.0).is_none());
+        assert_eq!(time_words(60), "one minute");
+        assert_eq!(time_words(120), "2 minutes");
+        assert_eq!(time_words(90), "90 seconds");
     }
 
     #[test]
     fn no_warnings_for_decks_that_cant_be_heard() {
         let mut s = DeckWarnings::default();
         let silent = |remaining, end_of_track| DeckTime { audible: false, ..playing(remaining, end_of_track) };
-        assert_eq!(time_warning(&mut s, silent(61.0, false)), None);
-        assert_eq!(time_warning(&mut s, silent(59.0, false)), None);
-        assert_eq!(time_warning(&mut s, silent(29.0, true)), None);
+        assert_eq!(time_warning(&mut s, silent(61.0, false), MINUTE), None);
+        assert_eq!(time_warning(&mut s, silent(59.0, false), MINUTE), None);
+        assert_eq!(time_warning(&mut s, silent(29.0, true), MINUTE), None);
         // Fader up during the end warning: said then, with the real time.
-        assert_eq!(time_warning(&mut s, playing(22.0, true)).as_deref(), Some("20 seconds left"));
+        assert_eq!(time_warning(&mut s, playing(22.0, true), MINUTE), Some(Warning::End(20)));
     }
 
     #[test]
     fn jumping_close_to_the_end_gives_the_real_time() {
         let mut s = DeckWarnings::default();
-        assert_eq!(time_warning(&mut s, playing(12.4, true)).as_deref(), Some("10 seconds left"));
-        assert_eq!(seconds_left(7.4), "7 seconds left");
-        assert_eq!(seconds_left(0.6), "1 second left");
+        assert_eq!(time_warning(&mut s, playing(12.4, true), MINUTE), Some(Warning::End(10)));
+        assert_eq!(rounded_seconds(7.4), 7);
+        assert_eq!(rounded_seconds(0.6), 1);
         // Loading another track starts over.
-        assert_eq!(time_warning(&mut s, DeckTime { loaded: false, ..playing(0.0, false) }), None);
-        assert_eq!(time_warning(&mut s, playing(12.0, true)).as_deref(), Some("10 seconds left"));
+        assert_eq!(time_warning(&mut s, DeckTime { loaded: false, ..playing(0.0, false) }, MINUTE), None);
+        assert_eq!(time_warning(&mut s, playing(12.0, true), MINUTE), Some(Warning::End(10)));
     }
 }

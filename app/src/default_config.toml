@@ -30,6 +30,27 @@ port = 52764
 # ---------------------------------------------------------------------------
 [shortcuts]
 
+# ---------------------------------------------------------------------------
+# Settings you changed (Settings window of the key editor). Not listed means
+# the default:
+#     first_warning_seconds = 60   first time warning before the end of a
+#                                  track ("One minute left"); 0 = none
+#     clipping_quiet_seconds = 30  clipping is said again only after this
+#                                  many seconds without clipping
+#     beatmatch_interval = 1.5     the beatmatch monitor speaks every 1.5 s
+#     beatmatch_aligned_ms = 10    beats this close count as aligned
+# ---------------------------------------------------------------------------
+[settings]
+
+# ---------------------------------------------------------------------------
+# Announcements you changed (Announcements window of the key editor). Each
+# line is a message id and either false (not spoken) or a new text:
+#     deck_playing = false
+#     deck_loaded = "{track}"
+#     time_end_warning = { text = "{n} seconds", one = "{n} second" }
+# ---------------------------------------------------------------------------
+[announcements]
+
 # --- Advanced: custom keys -----------------------------------------------------
 # A [[keys]] entry binds a key to any Mixxx control, also ones Mixxx Access
 # has no function for. It wins over the shortcuts above. Example:
@@ -46,8 +67,9 @@ port = 52764
 #          hold         control              button held down as long as the key
 #          set          control, value       set a control value
 #          adjust       control, step        move a knob/slider by step (0..1 scale)
-#          say          what                 status | track | time | tempo | grid_offset |
-#                                            selected_track | hotcues | effects
+#          say          what                 status | track | time | elapsed | remaining |
+#                                            tempo | grid_offset | selected_track |
+#                                            hotcues | effects
 #          say_control  control              speak a control value
 #          beatgrid_clicks                   hear the beat grid as clicks (on/off)
 #          beatgrid_move  step               move the grid by step x 5 ms (+ later, - earlier)
@@ -64,7 +86,7 @@ port = 52764
 #          by the current deck number. Use e.g. "[Master]" for mixer controls.
 # label:   spoken name for toggle/adjust/say_control results.
 # format:  percent | offset | balance | cue_main | onoff | time | bpm | bpm_precise |
-#          key | number
+#          key | number | beats
 # report / report_format / report_label: after a press or hold, speak this control.
 # confirm: after a press or set, speak this text.
 # repeat:  true/false, repeat while the key is held (default: only adjusting keys).

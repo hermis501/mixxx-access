@@ -43,6 +43,20 @@ impl Speech {
         let _ = self.tx.send(Message::Say { text, interrupt: false });
     }
 
+    /// `say` for a message from `msg!`: nothing when it is switched off.
+    pub fn say_msg(&self, text: Option<String>) {
+        if let Some(text) = text.filter(|t| !t.is_empty()) {
+            self.say(text);
+        }
+    }
+
+    /// `queue` for a message from `msg!`.
+    pub fn queue_msg(&self, text: Option<String>) {
+        if let Some(text) = text.filter(|t| !t.is_empty()) {
+            self.queue(text);
+        }
+    }
+
     pub fn stop(&self) {
         let _ = self.tx.send(Message::Stop);
     }

@@ -1807,10 +1807,24 @@ action = "say"
 what = "track"
 
 [[function]]
-id = "say_time"
-name = "Say the elapsed and remaining time"
+id = "say_remaining"
+name = "Say the remaining time"
 category = "Information"
 keys = ["ctrl+alt+t"]
+action = "say"
+what = "remaining"
+
+[[function]]
+id = "say_elapsed"
+name = "Say the elapsed time"
+category = "Information"
+action = "say"
+what = "elapsed"
+
+[[function]]
+id = "say_time"
+name = "Say the elapsed and total time (0:20 of 3:45)"
+category = "Information"
 action = "say"
 what = "time"
 

@@ -8,8 +8,8 @@ on Windows. It adds:
   EQ, filter, crossfader, key, library, Auto DJ, samplers, effects,
   recording) that work while Mixxx is in front.
 - Spoken feedback: what you changed, plus changes happening in Mixxx
-  (playing, paused, sync, loops, hotcues, track loaded, one minute left,
-  clipping, Auto DJ, recording, broadcasting).
+  (playing, paused, sync, loops, hotcues, track loaded, time left at the
+  end of a track, clipping, Auto DJ, recording, broadcasting).
 - Information on demand: deck status, track title, time, tempo and key,
   the track selected in the library, hotcues, effects.
 - Manual beatmatching: exact BPM of every deck, and how far the current
@@ -47,7 +47,12 @@ has (2, or 4 when Mixxx shows four decks).
 
 There is also a portable zip: unpack it anywhere and run mixxxaccess.exe.
 Keep the folder structure as it is (the plugins folder must stay next to
-mixxxaccess.exe).
+mixxxaccess.exe). The portable copy keeps its settings (config.toml) and
+logs (the logs folder) in its own folder, so it can live on a USB stick
+and leaves nothing on the PC. The empty file portable.dat next to
+mixxxaccess.exe switches this on; delete it to use the normal settings in
+%APPDATA% instead. Unpack the zip to a folder you can write to (not
+Program Files).
 
 
 Starting
@@ -68,9 +73,11 @@ Keys
 ----
 
 All Mixxx Access shortcuts use Ctrl+Alt (sometimes with Shift) and only
-work while a Mixxx window is in front. The full list is in KEYS.txt, which
-also lists the functions that have no key yet. The key editor
-(Ctrl+Alt+Shift+F12) changes keys and gives any function a key.
+work while a Mixxx window is in front. The key editor (Ctrl+Alt+Shift+F12,
+or "Mixxx Access settings" in the Start menu) lists every function with its
+keys, also the ones without a key yet; it changes keys and gives any
+function a key. Key help (Ctrl+Alt+F12) says what each key does when you
+press it.
 The most important ones:
 
   Ctrl+Alt+1 to 4       choose the current deck
@@ -79,7 +86,9 @@ The most important ones:
                         you let go
   Ctrl+Alt+Space        deck status (playing, time left, tempo, key)
   Ctrl+Alt+I            track title and artist
-  Ctrl+Alt+T            elapsed and remaining time
+  Ctrl+Alt+T            remaining time (the elapsed time, and the
+                        elapsed and total time, "0:20 of 3:45", can get
+                        keys in the key editor)
   Ctrl+Alt+Page Up/Down volume
   Ctrl+Alt+F1 to F4     hotcues (Shift to clear)
   Ctrl+Alt+O            load the track selected in the library
@@ -215,10 +224,12 @@ when both decks play, how far apart the beats are, for example:
 
 Fix the tempo first with Ctrl+Alt+Shift+R / Ctrl+Alt+R, then line up the
 beats with the nudge keys (Ctrl+Alt+; slower, Ctrl+Alt+' faster). Beats
-within 10 milliseconds count as aligned. A track at about half or double
+within 10 milliseconds count as aligned (changeable in the key editor,
+Settings). A track at about half or double
 the other's tempo is compared beat for every other beat.
 
-The monitor repeats a short version every 1.5 seconds ("slow down 0.12",
+The monitor repeats a short version every 1.5 seconds (also in Settings)
+("slow down 0.12",
 "ahead 25", "behind 17") while you adjust, says "in sync" once when you are
 done, and speaks again if the beats drift apart. Press Ctrl+Alt+Shift+H
 again to stop it. It follows the deck that was current when you started it.
@@ -231,9 +242,10 @@ Samplers, effects, recording, microphone
   Ctrl+Alt+Shift+9         stop all samplers
   Ctrl+Alt+Enter           effect unit 1 on or off for the current deck
   Ctrl+Alt+Shift+Enter     effect unit 2 on or off for the current deck
-  Ctrl+Alt+Shift+F9        say what is in effect units 1 and 2
+  Ctrl+Alt+Shift+F9        say what is in the effect units
   Ctrl+Alt+`               next effect in effect unit 1 (Shift: unit 2);
-                           the effect's name is spoken
+                           the new effect is spoken ("Effect unit 1 slot
+                           1: Echo")
   Ctrl+Alt+Shift+C         recording on or off
   Ctrl+Alt+Shift+E         live broadcasting on or off
   Ctrl+Alt+Shift+S         microphone (talkover) on or off
@@ -255,12 +267,17 @@ leave out its number ("Playing", "Loop 4 beats"); other decks are named
   "30 seconds left" when Mixxx's end-of-track warning starts (its time is
   set in Mixxx's preferences, Waveforms). Each is said once per track,
   even when a loop runs near the end, and only for decks whose volume
-  fader is up.
+  fader is up. The time of the first warning can be changed, or the
+  warning switched off, in the key editor's Settings.
 - "Clipping" (the selected deck), "Deck 2 clipping" or "Main output
   clipping" when the level is too high. Said once, and again only after
-  30 seconds without clipping. Turn down the gain of that deck.
-- Auto DJ, recording, live broadcasting (connected, lost) and microphone
-  on or off, and samplers starting and stopping.
+  30 seconds without clipping (also in Settings). Turn down the gain of
+  that deck.
+
+Every one of these, and every other text Mixxx Access speaks, can be
+reworded or switched off in the key editor's Announcements.
+- Auto DJ, recording, live broadcasting (on, off, connected, failed to
+  connect) and microphone on or off, and samplers starting and stopping.
 
 
 Beat grid editing
@@ -364,6 +381,10 @@ Start menu. It works like the action list of REAPER:
   Reset to default         gives the function its built-in keys back
   Run                      does the function now, in Mixxx
   Reset all shortcuts...   all functions back to the built-in keys
+  Announcements...         change or silence what Mixxx Access says (below)
+  Settings...              warning times and beatmatching (below)
+  Import keys...           keys from a file (below)
+  Export keys...           saves your keys to a file
   Open settings file       opens config.toml in Notepad
   Close (Escape)
 
@@ -373,6 +394,50 @@ Ctrl+Alt+N and Ctrl+Alt+arrows for NVDA) are refused. A key without Ctrl,
 Alt or Windows is allowed after a warning: while Mixxx is in front it then
 only does the Mixxx Access function, so it no longer types in Mixxx.
 
+Announcements lists every message Mixxx Access speaks, with a filter and
+categories like the functions list. For the selected message:
+
+  Speak this message       untick it and the message is never said
+  Text                     the words to say. Words in braces are filled in:
+                           {deck} with the deck number, {time} with a time
+                           and so on; the field's name lists the ones the
+                           message has. Leave out what you don't need to
+                           hear: "Loaded. {track}" can become "{track}".
+  Text when the number is 1
+                           for messages with a count ("1 second left")
+  Save text (Enter)        keeps the new text
+  Listen                   says the text with example values
+  Reset to default         the built-in text, spoken again
+  Reset all announcements...
+
+Messages about a deck are written for the selected deck ("Playing"). For
+another deck, the message "Another deck than the selected one" puts the
+number in front: "Deck {deck} {message}" gives "Deck 2 playing".
+
+Export keys saves your key changes to a file of your choice, and, if you
+want, your settings and announcements too. Import keys reads such a file
+(also someone's whole config.toml) and asks how to use it:
+
+  Yes      replace your keys: the file's changes, everything else built-in
+  No       add the file's keys to yours. Keys another function of yours has
+           move only if you agree; keys Windows or the screen reader need
+           are skipped.
+  Cancel   import nothing
+
+Custom keys from the file are added unless you already have that key.
+Imported settings and announcements replace only the ones the file names.
+Use it to move your keys to another computer, or to share them.
+
+Settings has four numbers; OK saves them, Defaults fills in the built-in
+values:
+
+  First time warning       seconds before the end of a track for the first
+                           warning, 60 ("One minute left"); 0 switches it
+                           off. Mixxx's own end-of-track warning stays.
+  Say clipping again       after this many seconds without clipping, 30
+  Beatmatch monitor        speaks every this many seconds, 1.5
+  Beats count as aligned   within this many milliseconds, 10
+
 
 Settings
 --------
@@ -381,9 +446,12 @@ Each Windows user has a settings file:
 
   %APPDATA%\MixxxAccess\config.toml
 
+(The portable copy has it next to mixxxaccess.exe instead.)
+
 It is created on the first start and holds only what you changed: the Mixxx
-location and, in [shortcuts], the functions whose keys differ from the
-built-in ones. Everything else comes from Mixxx Access itself, so better
+location; in [shortcuts], the functions whose keys differ from the
+built-in ones; in [settings] and [announcements], what you changed in the
+key editor's Settings and Announcements. Everything else comes from Mixxx Access itself, so better
 keys in later versions reach you. Settings files of versions before 1.0
 held a copy of every key; they are converted once, and the old file is kept
 as config.toml.bak.
@@ -413,6 +481,7 @@ Troubleshooting
 - Logs, useful when reporting a problem:
     %LOCALAPPDATA%\MixxxAccess\logs\app.log     (Mixxx Access)
     %LOCALAPPDATA%\MixxxAccess\logs\plugin.log  (the plugin inside Mixxx)
+  The portable copy has them in the logs folder next to mixxxaccess.exe.
 - After a Mixxx update, Mixxx Access may need an update too: the plugin
   must match the Qt version that Mixxx is built with.
 
@@ -424,6 +493,9 @@ Use "Uninstall Mixxx Access" in the Start menu, or Settings > Apps.
 The uninstaller removes all program files and asks whether to remove your
 settings and logs as well. Mixxx itself and your Mixxx library are never
 touched.
+
+The portable copy has no uninstaller: close it and delete its folder. Its
+settings and logs are in that folder too.
 
 
 Privacy

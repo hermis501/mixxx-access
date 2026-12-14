@@ -2,7 +2,9 @@
 //! list, with the keys of the selected one below it. Shortcuts are added by
 //! pressing them (or with check boxes and a key list), removed, reset, and
 //! functions can be run from here. Every change is saved to config.toml at
-//! once, as overrides of the default keys.
+//! once, as overrides of the default keys. Its Announcements and Settings
+//! windows (pages.rs) change the spoken texts and the few settings;
+//! transfer.rs exports and imports keys.
 //!
 //! Plain Win32 controls, so screen readers know them without help.
 
@@ -43,6 +45,9 @@ use crate::keylist::pretty_key;
 use crate::keymap;
 use crate::keys::{self, Hotkey};
 use crate::speech::Speech;
+
+mod pages;
+mod transfer;
 
 /// Runs a function reference ("play", "play@deck2").
 pub type RunFunction = Box<dyn Fn(&str) + Send + Sync>;
@@ -94,6 +99,10 @@ const ID_RESET: i32 = 105;
 const ID_RUN: i32 = 106;
 const ID_RESET_ALL: i32 = 107;
 const ID_OPEN_FILE: i32 = 108;
+const ID_ANNOUNCEMENTS: i32 = 109;
+const ID_SETTINGS: i32 = 110;
+const ID_IMPORT: i32 = 111;
+const ID_EXPORT: i32 = 112;
 
 // Add shortcut dialog.
 const ID_OK: i32 = 1;
@@ -655,6 +664,10 @@ fn create_controls(window: HWND) -> Controls {
         button(window, "Reset to defaul&t", ID_RESET, 0, (0, 0, 0, 0)),
         button(window, "&Run", ID_RUN, 0, (0, 0, 0, 0)),
         button(window, "Reset a&ll shortcuts...", ID_RESET_ALL, 0, (0, 0, 0, 0)),
+        button(window, "Announce&ments...", ID_ANNOUNCEMENTS, 0, (0, 0, 0, 0)),
+        button(window, "Setti&ngs...", ID_SETTINGS, 0, (0, 0, 0, 0)),
+        button(window, "&Import keys...", ID_IMPORT, 0, (0, 0, 0, 0)),
+        button(window, "E&xport keys...", ID_EXPORT, 0, (0, 0, 0, 0)),
         button(window, "&Open settings file", ID_OPEN_FILE, 0, (0, 0, 0, 0)),
         button(window, "Close", ID_CLOSE, 0, (0, 0, 0, 0)),
     ];
@@ -925,6 +938,10 @@ unsafe extern "system" fn editor_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lpar
                 (ID_RESET, BN_CLICKED) => reset_function(),
                 (ID_RUN, BN_CLICKED) => run_function(),
                 (ID_RESET_ALL, BN_CLICKED) => reset_all(),
+                (ID_ANNOUNCEMENTS, BN_CLICKED) => pages::announcements(),
+                (ID_SETTINGS, BN_CLICKED) => pages::settings(),
+                (ID_IMPORT, BN_CLICKED) => transfer::import(),
+                (ID_EXPORT, BN_CLICKED) => transfer::export(),
                 (ID_OPEN_FILE, BN_CLICKED) => {
                     if let Some(path) = with_editor(|e| e.path.clone()) {
                         let _ = std::process::Command::new("notepad.exe").arg(path).spawn();

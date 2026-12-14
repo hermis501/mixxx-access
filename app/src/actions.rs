@@ -42,6 +42,8 @@ pub enum SayWhat {
     Status,
     Track,
     Time,
+    Elapsed,
+    Remaining,
     Tempo,
     GridOffset,
     /// The track selected in the library.
@@ -176,6 +178,8 @@ impl Action {
                 Some("status") => SayWhat::Status,
                 Some("track") => SayWhat::Track,
                 Some("time") => SayWhat::Time,
+                Some("elapsed") => SayWhat::Elapsed,
+                Some("remaining") => SayWhat::Remaining,
                 Some("tempo") => SayWhat::Tempo,
                 Some("grid_offset") => SayWhat::GridOffset,
                 Some("selected_track") => SayWhat::SelectedTrack,
@@ -310,7 +314,9 @@ impl Action {
             }
             Action::Say(SayWhat::Status) => "say deck status".into(),
             Action::Say(SayWhat::Track) => "say track title and artist".into(),
-            Action::Say(SayWhat::Time) => "say elapsed and remaining time".into(),
+            Action::Say(SayWhat::Time) => "say the elapsed and total time".into(),
+            Action::Say(SayWhat::Elapsed) => "say elapsed time".into(),
+            Action::Say(SayWhat::Remaining) => "say remaining time".into(),
             Action::Say(SayWhat::Tempo) => "say tempo and key".into(),
             Action::Say(SayWhat::GridOffset) => {
                 "say how far the playhead is from the beat grid on the current deck".into()
@@ -450,7 +456,7 @@ impl Context {
         let action = &bound.action;
         if self.key_help.load(Ordering::Relaxed) && !matches!(action, Action::KeyHelp) && !key.is_empty() {
             let key = crate::keylist::pretty_key(key).replace('+', " ");
-            self.speech.say(format!("{key}: {}", bound.name));
+            self.speech.say_msg(crate::msg!("key_help_key", key = key, name = bound.name));
             return;
         }
         let deck = bound.deck.unwrap_or_else(|| self.deck());
@@ -459,7 +465,7 @@ impl Context {
             _ => self.try_run(action, deck),
         };
         if let Err(e) = result {
-            self.speech.say(format!("Error: {e}"));
+            self.speech.say_msg(crate::msg!("key_error", message = e));
         }
     }
 
@@ -469,12 +475,11 @@ impl Context {
             Action::SelectDeck(n) => {
                 self.current_deck.store(*n, Ordering::Relaxed);
                 let loaded = client.get(&format!("[Channel{n}]"), "track_loaded")? != 0.0;
-                let title = if loaded {
-                    self.track_summary(*n).unwrap_or_default()
+                self.speech.say_msg(if loaded {
+                    crate::msg!("deck_selected", deck = n, track = self.track_summary(*n).unwrap_or_default())
                 } else {
-                    "empty".to_string()
-                };
-                self.speech.say(format!("Deck {n}. {title}"));
+                    crate::msg!("deck_selected_empty", deck = n)
+                });
             }
             Action::Toggle { target, label } => {
                 let (group, key) = target.resolve(deck);
@@ -485,17 +490,17 @@ impl Context {
                 // Mixxx refuses play on an empty deck; say why, once.
                 if wanted_on && key == "play" && client.get(&group, "track_loaded")? == 0.0 {
                     let text = match group.strip_prefix("[Channel").and_then(|r| r.strip_suffix(']')).and_then(|n| n.parse::<u8>().ok()) {
-                        Some(n) if n == self.deck() => "No track loaded".to_string(),
-                        _ => {
-                            let player = group.trim_matches(['[', ']']).replace("Channel", "Deck ").replace("Sampler", "Sampler ");
-                            format!("{player} has no track loaded")
+                        Some(n) => crate::announcer::on_deck(self, n, crate::msg!("deck_no_track")),
+                        None => {
+                            let n = group.trim_matches(['[', ']']).trim_start_matches("Sampler").to_string();
+                            crate::msg!("sampler_empty", n = n)
                         }
                     };
-                    self.speech.say(text);
+                    self.speech.say_msg(text);
                     return Ok(());
                 }
-                if wanted_on && let Some(reason) = cannot_switch_on(client, &group, key) {
-                    self.speech.say(format!("{name} not switched on. {reason}"));
+                if wanted_on && cannot_switch_on(client, &group, key) {
+                    self.speech.say_msg(crate::msg!("microphone_no_input", name = name));
                     return Ok(());
                 }
                 client.set(&group, key, if wanted_on { 1.0 } else { 0.0 })?;
@@ -506,15 +511,19 @@ impl Context {
                     // The announcer may still get the switch back; this says it all.
                     *self.quiet_control.lock().unwrap() =
                         Some((group.clone(), key.to_string(), Instant::now() + REFUSED_QUIET));
-                    let state = if wanted_on { "on" } else { "off" };
-                    let hint = refused_hint(&group, key).map(|h| format!(". {h}")).unwrap_or_default();
-                    self.speech.say(format!("{name} could not be switched {state}{hint}"));
+                    self.speech.say_msg(if group == "[AutoDJ]" && key == "enabled" && wanted_on {
+                        crate::msg!("autodj_refused")
+                    } else if wanted_on {
+                        crate::msg!("key_refused_on", name = name)
+                    } else {
+                        crate::msg!("key_refused_off", name = name)
+                    });
                 } else if !crate::announcer::is_announced(&group, key)
                     || !self.announce.load(Ordering::Relaxed)
                 {
                     // Watched controls are announced by the announcer; speak
                     // the rest here so every toggle gets feedback.
-                    self.speech.say(format!("{name} {}", if now_on { "on" } else { "off" }));
+                    self.speech.say_msg(if now_on { crate::msg!("key_on", name = name) } else { crate::msg!("key_off", name = name) });
                 }
             }
             Action::Press { target, report, confirm, .. } => {
@@ -523,14 +532,14 @@ impl Context {
                 // Mixxx adds nothing without a selected track, silently.
                 if group == "[Library]" && key.starts_with("AutoDjAdd") && client.selected_track().map_or(true, |t| t.selected == 0)
                 {
-                    self.speech.say("No track selected in the library");
+                    self.speech.say_msg(crate::msg!("library_no_selection"));
                     return Ok(());
                 }
                 // Mixxx ignores play on an empty sampler without a sound.
                 if let Some(n) = group.strip_prefix("[Sampler").and_then(|r| r.strip_suffix(']'))
                     && client.get(&group, "track_loaded")? == 0.0
                 {
-                    self.speech.say(format!("Sampler {n} is empty"));
+                    self.speech.say_msg(crate::msg!("sampler_empty", n = n));
                     return Ok(());
                 }
                 // Pressing a set hotcue jumps to it. Setting a new one is
@@ -551,7 +560,8 @@ impl Context {
                 if let Some(n) = jump_to {
                     thread::sleep(Duration::from_millis(50));
                     let elapsed = client.get(&group, "time_elapsed")?;
-                    self.speech.say(format!("Hotcue {n}, {}", format::time(elapsed)));
+                    let text = crate::msg!("deck_hotcue_jump", n = n, time = format::time(elapsed));
+                    self.speech.say_msg(crate::announcer::on_deck(self, deck, text));
                 }
                 if let Some(report) = report {
                     // Give Mixxx's engine a moment to apply the change.
@@ -580,14 +590,14 @@ impl Context {
                 let key = key.as_str();
                 let current = client.get_parameter(&group, key)?;
                 let new = client.set_parameter(&group, key, (current + step).clamp(0.0, 1.0))?;
-                self.speech.say(format!("{label} {}", format.speak(new)));
+                self.speech.say_msg(crate::msg!("key_value", label = label, value = format.speak(new)));
             }
             Action::Say(what) => self.say(*what, deck)?,
             Action::SayControl(report) => self.say_report(report, deck)?,
             Action::StopSpeech => self.speech.stop(),
             Action::ToggleAnnounce => {
                 let enabled = !self.announce.fetch_xor(true, Ordering::Relaxed);
-                self.speech.say(if enabled { "Announcements on" } else { "Announcements off" });
+                self.speech.say_msg(if enabled { crate::msg!("announcements_on") } else { crate::msg!("announcements_off") });
             }
             Action::BeatgridClicks => crate::beatgrid::toggle_clicks(self, deck)?,
             Action::BeatgridMove(steps) => crate::beatgrid::move_grid(self, deck, *steps)?,
@@ -606,15 +616,11 @@ impl Context {
             Action::BeatmatchMonitor => crate::beatmatch::toggle_monitor(self, deck)?,
             Action::KeyHelp => {
                 let enabled = !self.key_help.fetch_xor(true, Ordering::Relaxed);
-                self.speech.say(if enabled {
-                    "Key help on. Press any Mixxx Access key to hear what it does."
-                } else {
-                    "Key help off"
-                });
+                self.speech.say_msg(if enabled { crate::msg!("key_help_on") } else { crate::msg!("key_help_off") });
             }
             Action::DumpWidgets => {
                 let count = client.dump_widgets()?;
-                self.speech.say(format!("{count} widgets written to the plugin log"));
+                self.speech.say_msg(crate::msg!("widgets_written", count = count));
             }
         }
         Ok(())
@@ -668,7 +674,7 @@ impl Context {
             self.client.get(&group, key)?
         };
         let value = report.format.speak(value);
-        self.speech.say(if report.label.is_empty() { value } else { format!("{} {value}", report.label) });
+        self.speech.say_msg(crate::msg!("key_value", label = report.label, value = value));
         Ok(())
     }
 
@@ -683,7 +689,7 @@ impl Context {
         let client = &self.client;
         let loaded = client.get(&group, "track_loaded")? != 0.0;
         if !loaded {
-            self.speech.say(crate::announcer::on_deck(self, deck, "empty"));
+            self.speech.say_msg(crate::announcer::on_deck(self, deck, crate::msg!("deck_empty")));
             return Ok(());
         }
         let text = match what {
@@ -695,35 +701,33 @@ impl Context {
                 let remaining = client.get(&group, "time_remaining")?;
                 let bpm = client.get(&group, "visual_bpm")?;
                 let key = client.get(&group, "visual_key")?;
-                let status = format!(
-                    "{}, {} remaining, {}, {}",
-                    if playing { "playing" } else { "paused" },
-                    format::time(remaining),
-                    format::bpm(bpm),
-                    format::key(key)
-                );
-                crate::announcer::on_deck(self, deck, &status)
+                let (remaining, bpm, key) = (format::time(remaining), format::bpm(bpm), format::key(key));
+                let status = if playing {
+                    crate::msg!("info_status_playing", remaining = remaining, bpm = bpm, key = key)
+                } else {
+                    crate::msg!("info_status_paused", remaining = remaining, bpm = bpm, key = key)
+                };
+                crate::announcer::on_deck(self, deck, status)
             }
             SayWhat::Track => self
                 .track_summary(deck)
                 .filter(|s| !s.is_empty())
-                .unwrap_or_else(|| "No track information visible in the current skin".into()),
+                .or_else(|| crate::msg!("info_no_track_info")),
             SayWhat::Time => {
                 let elapsed = client.get(&group, "time_elapsed")?;
                 let remaining = client.get(&group, "time_remaining")?;
-                format!(
-                    "{} elapsed, {} remaining",
-                    format::time(elapsed),
-                    format::time(remaining)
-                )
+                // "0:20 of 1:20": elapsed of the whole track.
+                crate::msg!("info_elapsed_total", elapsed = format::time(elapsed), total = format::time(elapsed + remaining))
             }
+            SayWhat::Elapsed => crate::msg!("info_elapsed", time = format::time(client.get(&group, "time_elapsed")?)),
+            SayWhat::Remaining => crate::msg!("info_remaining", time = format::time(client.get(&group, "time_remaining")?)),
             SayWhat::Tempo => {
                 let bpm = client.get(&group, "visual_bpm")?;
                 let key = client.get(&group, "visual_key")?;
-                format!("{}, {}", format::bpm(bpm), format::key(key))
+                crate::msg!("info_tempo", bpm = format::bpm(bpm), key = format::key(key))
             }
         };
-        self.speech.say(text);
+        self.speech.say_msg(text);
         Ok(())
     }
 
@@ -785,23 +789,12 @@ fn key_down(vk: u32) -> bool {
 /// How long the announcer ignores a control after a refused toggle.
 const REFUSED_QUIET: Duration = Duration::from_millis(1000);
 
-/// Why a control can't be switched on, checked before Mixxx would answer with
-/// a modal dialog.
-fn cannot_switch_on(client: &Client, group: &str, key: &str) -> Option<&'static str> {
-    let microphone = group.starts_with("[Microphone") && key == "talkover";
-    if microphone && client.get(group, "input_configured").ok()? == 0.0 {
-        return Some("No microphone input is set up. Choose one in Mixxx preferences, Sound Hardware, Input.");
-    }
-    let auxiliary = group.starts_with("[Auxiliary") && key == "main_mix";
-    if auxiliary && client.get(group, "input_configured").ok()? == 0.0 {
-        return Some("No input is set up for it. Choose one in Mixxx preferences, Sound Hardware, Input.");
-    }
-    None
-}
-
-/// Likely reason when Mixxx switches a control back off at once.
-fn refused_hint(group: &str, key: &str) -> Option<&'static str> {
-    (group == "[AutoDJ]" && key == "enabled").then_some("Is the Auto DJ queue empty?")
+/// Whether a control can't be switched on because no input is set up for
+/// it, checked before Mixxx would answer with a modal dialog.
+fn cannot_switch_on(client: &Client, group: &str, key: &str) -> bool {
+    let needs_input = (group.starts_with("[Microphone") && key == "talkover")
+        || (group.starts_with("[Auxiliary") && key == "main_mix");
+    needs_input && client.get(group, "input_configured").is_ok_and(|v| v == 0.0)
 }
 
 fn is_duration(text: &str) -> bool {

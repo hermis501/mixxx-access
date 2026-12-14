@@ -119,9 +119,6 @@ Copy-Item (Join-Path $root "app\vendor\nvda\license.txt") "$stage\licenses\nvdaC
 Copy-Item (Join-Path $root "docs\README.txt") $stage
 Copy-Item (Join-Path $root "docs\changes.txt") $stage
 Copy-Item (Join-Path $root "LICENSE") "$stage\LICENSE.txt"
-# Release builds are GUI-subsystem programs: PowerShell doesn't wait for them with &.
-$keys = Start-Process -FilePath "$stage\mixxxaccess.exe" -ArgumentList "--write-keys", "`"$stage\KEYS.txt`"" -Wait -PassThru -NoNewWindow
-if ($keys.ExitCode -ne 0 -or -not (Test-Path "$stage\KEYS.txt")) { throw "KEYS.txt was not generated" }
 
 # Earlier builds (other versions, a zip from an earlier -Portable run) would
 # otherwise pile up next to the new ones.
@@ -130,7 +127,16 @@ $zip = Join-Path $dist "MixxxAccess-$version-portable.zip"
 $setupExe = Join-Path $dist "MixxxAccess-$version-setup.exe"
 if ($Portable) {
     Step "Creating the portable zip"
-    Compress-Archive -Path $stage -DestinationPath $zip
+    # An empty portable.dat makes mixxxaccess.exe keep config.toml and its logs
+    # in its own folder (config::portable_dir). Only the zip has it, not the
+    # installer.
+    $marker = Join-Path $stage "portable.dat"
+    New-Item -ItemType File -Path $marker -Force | Out-Null
+    try {
+        Compress-Archive -Path $stage -DestinationPath $zip
+    } finally {
+        Remove-Item $marker
+    }
 }
 
 if (-not $SkipInstaller) {

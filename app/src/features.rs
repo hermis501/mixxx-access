@@ -51,7 +51,7 @@ fn check_track(ctx: &Context, group: &str) -> bridge::Result<()> {
 /// "Song, by Artist. 128 BPM, key A minor, 4:05. Track 3 of 120."
 pub fn say_selected_track(ctx: &Context) -> bridge::Result<()> {
     let track = ctx.client.selected_track()?;
-    ctx.speech.say(selected_track_text(&track));
+    ctx.speech.say_msg(Some(selected_track_text(&track)));
     Ok(())
 }
 
@@ -64,43 +64,45 @@ pub fn selected_track_text(track: &bridge::SelectedTrack) -> String {
             .filter(|s| !s.is_empty() && *s != "-")
             .map(str::to_string)
     };
+    // Each part may be switched off in the announcements (None).
     let mut parts = Vec::new();
-    match (field("title"), field("artist")) {
-        (Some(title), Some(artist)) => parts.push(format!("{title}, by {artist}")),
-        (Some(title), None) => parts.push(title),
-        (None, Some(artist)) => parts.push(format!("by {artist}")),
-        (None, None) => parts.push("Untitled track".to_string()),
-    }
+    parts.push(match (field("title"), field("artist")) {
+        (Some(title), Some(artist)) => crate::msg!("library_title_artist", title = title, artist = artist),
+        (Some(title), None) => Some(title),
+        (None, Some(artist)) => crate::msg!("library_artist", artist = artist),
+        (None, None) => crate::msg!("library_untitled"),
+    });
     let mut details = Vec::new();
     if let Some(bpm) = field("bpm").and_then(|b| b.parse::<f64>().ok()).filter(|b| *b > 0.0) {
-        details.push(format::bpm(bpm));
+        details.push(Some(format::bpm(bpm)));
     }
     if let Some(key) = field("key") {
-        details.push(format!("key {key}"));
+        details.push(crate::msg!("library_key", key = key));
     }
     if let Some(duration) = field("duration") {
-        details.push(duration);
+        details.push(Some(duration));
     }
+    let details: Vec<String> = details.into_iter().flatten().collect();
     if !details.is_empty() {
-        parts.push(details.join(", "));
+        parts.push(Some(details.join(", ")));
     }
     if track.rows > 0 {
-        parts.push(format!("Track {} of {}", track.row, track.rows));
+        parts.push(crate::msg!("library_position", row = track.row, rows = track.rows));
     }
-    parts.join(". ")
+    parts.into_iter().flatten().filter(|p| !p.is_empty()).collect::<Vec<_>>().join(". ")
 }
 
 /// Plays the selected library track in the preview deck, or stops the preview.
 pub fn preview_toggle(ctx: &Context) -> bridge::Result<()> {
     if ctx.client.get(PREVIEW, "play")? != 0.0 {
         ctx.client.set(PREVIEW, "play", 0.0)?;
-        ctx.speech.say("Preview stopped");
+        ctx.speech.say_msg(crate::msg!("preview_stopped"));
         return Ok(());
     }
     let track = ctx.client.selected_track()?;
     press(ctx, PREVIEW, "LoadSelectedTrackAndPlay")?;
     let title = track.fields.get("title").cloned().unwrap_or_default();
-    ctx.speech.say(format!("Preview {title}"));
+    ctx.speech.say_msg(crate::msg!("preview_playing", title = title));
     Ok(())
 }
 
@@ -118,7 +120,8 @@ pub fn marker(ctx: &Context, deck: u8, control: &str, position: &str, label: &st
     press(ctx, &group, control)?;
     thread::sleep(SETTLE);
     let after = position_seconds(ctx.client.get(&group, position)?, rate);
-    ctx.speech.say(marker_text(label, control.ends_with("_activate"), before, after));
+    let text = marker_text(label, control.ends_with("_activate"), before, after);
+    ctx.speech.say_msg(crate::announcer::on_deck(ctx, deck, text));
     if after.is_some() && let Some((clear, label)) = clear_control(control, label) {
         *ctx.last_marker.lock().unwrap() = Some(LastMarker { deck, clear, label });
     }
@@ -144,21 +147,21 @@ fn clear_control(control: &str, label: &str) -> Option<(String, String)> {
 
 pub fn clear_marker(ctx: &Context) -> bridge::Result<()> {
     let Some(marker) = ctx.last_marker.lock().unwrap().take() else {
-        ctx.speech.say("No marker to clear. Set or jump to a marker first.");
+        ctx.speech.say_msg(crate::msg!("marker_none"));
         return Ok(());
     };
     press(ctx, &deck_group(marker.deck), &marker.clear)?;
-    let deck = if marker.deck == ctx.deck() { String::new() } else { format!("Deck {} ", marker.deck) };
-    ctx.speech.say(format!("{deck}{} cleared", marker.label));
+    let text = crate::msg!("marker_cleared", marker = marker.label);
+    ctx.speech.say_msg(crate::announcer::on_deck(ctx, marker.deck, text));
     Ok(())
 }
 
-fn marker_text(label: &str, activate: bool, before: Option<f64>, after: Option<f64>) -> String {
+fn marker_text(label: &str, activate: bool, before: Option<f64>, after: Option<f64>) -> Option<String> {
     match (activate, before, after) {
-        (_, _, None) => format!("{label} not set"),
-        (true, Some(_), Some(at)) => format!("jumped to {label}, {}", format::time(at)),
-        (true, None, Some(at)) => format!("{label} set at {}", format::time(at)),
-        (false, _, Some(at)) => format!("{label} {}", format::time(at)),
+        (_, _, None) => crate::msg!("marker_not_set", marker = label),
+        (true, Some(_), Some(at)) => crate::msg!("marker_jumped", marker = label, time = format::time(at)),
+        (true, None, Some(at)) => crate::msg!("marker_set", marker = label, time = format::time(at)),
+        (false, _, Some(at)) => crate::msg!("marker_position", marker = label, time = format::time(at)),
     }
 }
 
@@ -173,18 +176,11 @@ pub fn say_hotcues(ctx: &Context, deck: u8) -> bridge::Result<()> {
             continue;
         }
         let position = ctx.client.get(&group, &format!("hotcue_{n}_position"))?;
-        match position_seconds(position, rate) {
-            Some(seconds) => set.push(format!("hotcue {n} {}", format::time(seconds))),
-            None => set.push(format!("hotcue {n}")),
-        }
+        let time = position_seconds(position, rate).map(format::time).unwrap_or_default();
+        set.extend(crate::msg!("info_hotcue", n = n, time = time));
     }
-    ctx.speech.say(if set.is_empty() {
-        crate::announcer::on_deck(ctx, deck, "no hotcues")
-    } else if deck == ctx.deck() {
-        crate::announcer::capitalize(&set.join(", "))
-    } else {
-        format!("Deck {deck}: {}", set.join(", "))
-    });
+    let text = if set.is_empty() { crate::msg!("info_no_hotcues") } else { Some(set.join(", ")) };
+    ctx.speech.say_msg(crate::announcer::on_deck(ctx, deck, text));
     Ok(())
 }
 
@@ -214,17 +210,21 @@ pub fn say_effects(ctx: &Context) -> bridge::Result<()> {
             let index = ctx.client.get(&slot_group, "loaded_effect")?.round() as i64;
             let name = ctx.client.effect_name(index)?;
             let on = ctx.client.get(&slot_group, "enabled")? != 0.0;
-            effects.push(format!("{name} {}", if on { "on" } else { "off" }));
+            effects.extend(if on {
+                crate::msg!("effects_effect_on", effect = name)
+            } else {
+                crate::msg!("effects_effect_off", effect = name)
+            });
         }
-        let routing = match assigned.len() {
-            0 => String::new(),
-            1 => format!(", on deck {}", assigned[0]),
-            _ => format!(", on decks {}", assigned.join(" and ")),
-        };
-        let content = if effects.is_empty() { "empty".to_string() } else { effects.join(", ") };
-        units.push(format!("Effect unit {unit}{routing}: {content}"));
+        let content = if effects.is_empty() { crate::msg!("effects_empty").unwrap_or_default() } else { effects.join(", ") };
+        let decks = assigned.join(" and ");
+        units.extend(match assigned.len() {
+            0 => crate::msg!("effects_unit", unit = unit, effects = content),
+            1 => crate::msg!("effects_unit_deck", unit = unit, decks = decks, effects = content),
+            _ => crate::msg!("effects_unit_decks", unit = unit, decks = decks, effects = content),
+        });
     }
-    ctx.speech.say(units.join(". "));
+    ctx.speech.say_msg(Some(units.join(". ")));
     Ok(())
 }
 
@@ -239,14 +239,14 @@ pub fn change_effect(ctx: &Context, slot_group: &str, control: &str) -> bridge::
         .trim_end_matches(']')
         .split("_Effect");
     let unit = numbers.next().filter(|n| !n.is_empty()).unwrap_or("?");
-    let slot = numbers.next().map(|n| format!(" slot {n}")).unwrap_or_default();
+    let slot = numbers.next().unwrap_or("?");
     let name = if ctx.client.get(slot_group, "loaded")? == 0.0 {
-        "no effect".to_string()
+        crate::msg!("effect_none").unwrap_or_default()
     } else {
         let index = ctx.client.get(slot_group, "loaded_effect")?.round() as i64;
         ctx.client.effect_name(index)?
     };
-    ctx.speech.say(format!("Effect unit {unit}{slot}: {name}"));
+    ctx.speech.say_msg(crate::msg!("effect_changed", unit = unit, slot = slot, effect = name));
     Ok(())
 }
 
@@ -260,7 +260,7 @@ pub fn stop_samplers(ctx: &Context) -> bridge::Result<()> {
             press(ctx, &group, "stop")?;
         }
     }
-    ctx.speech.say("Samplers stopped");
+    ctx.speech.say_msg(crate::msg!("samplers_stopped"));
     Ok(())
 }
 
@@ -308,9 +308,10 @@ mod tests {
 
     #[test]
     fn marker_texts() {
-        assert_eq!(marker_text("intro start", true, None, Some(5.0)), "intro start set at 0:05");
-        assert_eq!(marker_text("outro end", true, Some(238.0), Some(238.0)), "jumped to outro end, 3:58");
-        assert_eq!(marker_text("loop in", false, None, Some(12.0)), "loop in 0:12");
-        assert_eq!(marker_text("loop out", false, Some(3.0), None), "loop out not set");
+        let text = |label, activate, before, after| marker_text(label, activate, before, after).unwrap();
+        assert_eq!(text("intro start", true, None, Some(5.0)), "intro start set at 0:05");
+        assert_eq!(text("outro end", true, Some(238.0), Some(238.0)), "Jumped to outro end, 3:58");
+        assert_eq!(text("loop in", false, None, Some(12.0)), "loop in 0:12");
+        assert_eq!(text("loop out", false, Some(3.0), None), "loop out not set");
     }
 }
